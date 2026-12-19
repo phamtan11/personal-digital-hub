@@ -1,0 +1,37 @@
+---
+/**
+ * Links to the same page in every other language, labelled with that language's own name.
+ * `path` is locale-neutral; for pages without an equivalent (404, style guide) pass "/".
+ */
+import { localeNames, locales } from '../i18n/config.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import { localizePath } from '../i18n/utils.ts';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  /** Appended to the landmark label, so example copies in the style guide stay distinguishable. */
+  labelSuffix?: string;
+}
+
+const { locale, path, labelSuffix = '' } = Astro.props;
+const targets = locales.filter((candidate) => candidate !== locale);
+---
+
+<nav aria-label={`${t(locale)['nav.language']}${labelSuffix}`}>
+  <ul class="flex gap-4">
+    {targets.map((target) => (
+      <li>
+        <a
+          href={localizePath(path, target)}
+          lang={target}
+          hreflang={target}
+          class="inline-flex min-h-11 items-center text-small no-underline hover:underline"
+        >
+          {localeNames[target]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

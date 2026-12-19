@@ -1,0 +1,67 @@
+---
+/**
+ * Site header: wordmark, primary navigation and language switcher.
+ * Desktop: one row. Mobile: wordmark and language switcher on the first row, navigation
+ * wrapping onto the next. No JavaScript and no hamburger menu.
+ */
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import { localizePath, parsePath } from '../i18n/utils.ts';
+import { navItems, navState } from '../lib/navigation.ts';
+import { wordmark } from '../lib/site.ts';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+interface Props {
+  locale: Locale;
+  /** Locale-neutral path the language switcher links to. */
+  switchPath: string;
+  /** Style guide only: show every nav item and treat `currentPath` as the current page. */
+  specimen?: { currentPath: string };
+}
+
+const { locale, switchPath, specimen } = Astro.props;
+const strings = t(locale);
+const currentPath = specimen?.currentPath ?? parsePath(Astro.url.pathname).path;
+const items = navItems.filter((item) => specimen !== undefined || item.ready);
+const labelSuffix = specimen ? ' (example)' : '';
+---
+
+<header class="border-b border-rule">
+  <div class="site-container flex flex-wrap items-center justify-between gap-x-10">
+    <a
+      href={localizePath('/', locale)}
+      aria-label={strings['nav.homeLink']}
+      class="inline-flex min-h-16 items-center gap-2.5 font-mono text-meta font-semibold tracking-[0.24em] no-underline"
+    >
+      <span aria-hidden="true" class="size-2 bg-accent"></span>
+      {wordmark}
+    </a>
+    {items.length > 0 && (
+      <nav
+        aria-label={`${strings['nav.primary']}${labelSuffix}`}
+        class="order-last -mt-3 w-full pb-2 md:order-none md:mt-0 md:w-auto md:flex-1 md:pb-0"
+      >
+        <ul class="flex flex-wrap gap-x-6 md:justify-end md:gap-x-7">
+          {items.map((item) => {
+            const state = navState(item.path, currentPath);
+            return (
+              <li>
+                <a
+                  href={localizePath(item.path, locale)}
+                  aria-current={state === 'page' ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 items-center text-small no-underline hover:underline',
+                    state !== 'none' && 'underline decoration-2',
+                  ]}
+                >
+                  {strings[item.labelKey]}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    )}
+    <LanguageSwitch locale={locale} path={switchPath} labelSuffix={labelSuffix} />
+  </div>
+</header>

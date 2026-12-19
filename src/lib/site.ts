@@ -2,3 +2,5 @@
 export const siteUrl = 'https://tanpk.id.vn';
 
 export const wordmark = 'TANPK';
+
+export const repositoryUrl = 'https://github.com/phamtan11/personal-digital-hub';

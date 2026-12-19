@@ -18,17 +18,18 @@ integration, so no deployment secrets exist in this repository or in GitHub.
 
 ## Source layout and responsibilities
 
-| Path                    | Responsibility                                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`            | Routes only. Each file is a few lines that render a view with a fixed `locale`. Vietnamese routes live in `src/pages/vi/`.    |
-| `src/views/`            | The body of each page, shared by both languages. A view takes `locale` and never hard-codes copy.                             |
-| `src/layouts/`          | The document shell: `<html lang>`, metadata, canonical URL, `hreflang` alternates, skip link, header and language switcher.   |
-| `src/i18n/`             | `config.ts` (locales), `ui.ts` (interface strings, type-checked for parity), `utils.ts` (pure path helpers).                  |
-| `src/content/`          | Long-form content as Markdown/YAML, validated by Zod schemas in `src/content.config.ts` (added in Phase 3).                   |
-| `src/styles/global.css` | Tailwind entry point and design tokens (`@theme`). Dark mode follows `prefers-color-scheme`.                                  |
-| `src/integrations/`     | Build hooks. `localized-not-found.ts` moves `vi/404/index.html` to `vi/404.html` so Pages serves it for unknown `/vi/*` URLs. |
-| `public/`               | Served as-is: `_headers` (security headers), `_redirects`, `favicon.svg`, `robots.txt`.                                       |
-| `scripts/`              | `validate-content.ts` (bilingual rules, before the build) and `audit-dist.ts` (checks the built HTML).                        |
+| Path                | Responsibility                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`        | Routes only. Each file is a few lines that render a view with a fixed `locale`. Vietnamese routes live in `src/pages/vi/`.                                                                        |
+| `src/views/`        | The body of each page, shared by both languages. A view takes `locale` and never hard-codes copy.                                                                                                 |
+| `src/layouts/`      | The document shell: `<html lang>`, metadata, canonical URL, `hreflang` alternates, skip link, header and language switcher.                                                                       |
+| `src/i18n/`         | `config.ts` (locales), `ui.ts` (interface strings, type-checked for parity), `utils.ts` (pure path helpers).                                                                                      |
+| `src/content/`      | Long-form content as Markdown/YAML, validated by Zod schemas in `src/content.config.ts` (added in Phase 3).                                                                                       |
+| `src/styles/`       | Design tokens (`@theme` in `global.css`), fonts and prose styles. See [design system](design-system.md).                                                                                          |
+| `src/components/`   | Shared building blocks: header, footer, language switcher, sections, prose wrapper.                                                                                                               |
+| `src/integrations/` | Build hooks. `localized-not-found.ts` moves `vi/404/index.html` to `vi/404.html` so Pages serves it for unknown `/vi/*` URLs. `styleguide.ts` adds `/styleguide/` in dev and preview builds only. |
+| `public/`           | Served as-is: `_headers` (security headers), `_redirects`, `favicon.svg`, `robots.txt`.                                                                                                           |
+| `scripts/`          | `validate-content.ts` (bilingual rules, before the build) and `audit-dist.ts` (checks the built HTML).                                                                                            |
 
 Pure modules (`src/i18n/*.ts`, `src/lib/*.ts`) import nothing from Astro, so the same code runs in
 the build, in `node --test` and in the scripts.
@@ -76,6 +77,8 @@ Every pull request must pass `npm run validate` and the link check in CI:
    - reciprocal `hreflang` alternates for every language plus `x-default`.
 
    Internal links must resolve and keep the trailing slash. No `.js` files may exist in `dist/`.
+   All CSS together must stay within 20 KB gzipped, and every `url()` it references must exist.
+   Each preloaded font must be one the CSS uses. The style guide must not be in the build.
 
 6. **Links:** `lychee --offline --include-fragments` over `dist/`.
 

@@ -1,0 +1,30 @@
+---
+/** A standard page: a page header (eyebrow, h1, introduction) above the page content. */
+import type { Locale } from '../i18n/config.ts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+  /** Document <title>. */
+  title: string;
+  description: string;
+  /** The visible <h1>. */
+  heading: string;
+  /** Small label above the heading. */
+  eyebrow?: string;
+  /** Introductory paragraph under the heading. */
+  intro?: string;
+  indexable?: boolean | undefined;
+}
+
+const { locale, title, description, heading, eyebrow, intro, indexable } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={title} description={description} indexable={indexable}>
+  <header class="border-b border-rule pt-14 pb-10 sm:pt-20 md:pb-14">
+    {eyebrow && <p class="label-meta text-muted">{eyebrow}</p>}
+    <h1 class="mt-4 max-w-[22ch] text-h1">{heading}</h1>
+    {intro && <p class="mt-6 max-w-prose text-lead text-muted">{intro}</p>}
+  </header>
+  <slot />
+</BaseLayout>
