@@ -11,16 +11,16 @@ if one does.
 
 ## Files
 
-| File                                  | Contents                                                             |
-| ------------------------------------- | -------------------------------------------------------------------- |
-| `src/styles/global.css`               | Tokens (`@theme`), base element styles, utilities, accent candidates |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order          |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                  |
-| `src/styles/prose.css`                | Long-form typography (`.prose`), used by notes and text pages        |
-| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, Prose         |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page heading), ProseLayout  |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`        |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`          |
+| File                                  | Contents                                                            |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `src/styles/global.css`               | Tokens (`@theme`), base element styles, utilities                   |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order         |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                 |
+| `src/styles/prose.css`                | Long-form typography (`.prose`), used by notes and text pages       |
+| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, Prose        |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page heading), ProseLayout |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`       |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`         |
 
 ## Colour
 
@@ -28,23 +28,22 @@ Each token holds both themes with `light-dark()`. The page follows the system se
 `color-scheme: light dark`; there is no toggle. Tailwind's default palette is removed
 (`--color-*: initial`), so only these colours exist.
 
-| Token          | Light     | Dark      | Use                                 |
-| -------------- | --------- | --------- | ----------------------------------- |
-| `paper`        | `#faf9f6` | `#141412` | Page background                     |
-| `paper-raised` | `#f1efe9` | `#1d1c1a` | Code blocks, quiet panels           |
-| `ink`          | `#1c1b19` | `#e8e6e1` | Text                                |
-| `muted`        | `#5f5c55` | `#a8a49b` | Secondary text, metadata            |
-| `rule`         | `#e2dfd7` | `#33312d` | Hairlines and borders               |
-| `accent`       | see below | see below | Links, focus ring, small marks only |
+| Token          | Light     | Dark      | Use                                            |
+| -------------- | --------- | --------- | ---------------------------------------------- |
+| `paper`        | `#faf9f6` | `#141412` | Page background                                |
+| `paper-raised` | `#f1efe9` | `#1d1c1a` | Code blocks, quiet panels                      |
+| `ink`          | `#1c1b19` | `#e8e6e1` | Text                                           |
+| `muted`        | `#5f5c55` | `#a8a49b` | Secondary text, metadata                       |
+| `rule`         | `#e2dfd7` | `#33312d` | Hairlines and borders                          |
+| `accent`       | `#1f4e79` | `#8cb4dc` | Links, focus ring, small marks only (ink blue) |
 
 Contrast (WCAG 2) on `paper` / `paper-raised`:
 
-| Text colour      | Light         | Dark          |
-| ---------------- | ------------- | ------------- |
-| `ink`            | 16.3 / 15.0:1 | 14.8 / 13.7:1 |
-| `muted`          | 6.3 / 5.8:1   | 7.4 / 6.9:1   |
-| accent: cinnabar | 5.5 / 5.0:1   | 7.2 / 6.6:1   |
-| accent: ink blue | 8.2 / 7.5:1   | 8.5 / 7.9:1   |
+| Text colour | Light         | Dark          |
+| ----------- | ------------- | ------------- |
+| `ink`       | 16.3 / 15.0:1 | 14.8 / 13.7:1 |
+| `muted`     | 6.3 / 5.8:1   | 7.4 / 6.9:1   |
+| `accent`    | 8.2 / 7.5:1   | 8.5 / 7.9:1   |
 
 Every text colour clears 4.5:1 on both backgrounds in both themes, so any of them can be used
 at any size. `npm test` enforces this from the values in `global.css`: at least 7:1 for `ink`
@@ -53,16 +52,12 @@ that shows a boundary or a state.
 
 ### Accent
 
-One accent, on well under 5% of the surface: link underlines, the focus ring, the current page
-in the navigation, section numbers, the mark in the wordmark and the blockquote rule.
+Ink blue, on well under 5% of the surface: link underlines, the focus ring, the current page
+in the navigation, section numbers, the mark in the wordmark and the blockquote rule. Section
+02 of the style guide shows each use in both themes.
 
-**Decision pending.** Two candidates are defined as `.accent-cinnabar` and `.accent-ink-blue`
-in `global.css` and compared side by side in the style guide. Until the choice is made,
-`--color-accent` in `@theme` holds cinnabar as a placeholder. Once one is chosen:
-
-1. set `--color-accent` in `@theme` to its value;
-2. delete both `.accent-*` classes;
-3. delete section 02 of the style guide, and this paragraph.
+It was chosen in Phase 2 over a cinnabar red (`#b0412e` / `#e58a6e`). Both were compared side
+by side in the style guide.
 
 ## Typography
 

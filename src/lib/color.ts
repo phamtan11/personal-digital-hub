@@ -51,13 +51,3 @@ export function readThemeColors(css: string): Record<string, ThemedColor> {
   if (!theme) throw new Error('No @theme block found');
   return collect(theme);
 }
-
-/** Accent candidates declared as `.accent-<name> { --color-accent: light-dark(…) }`. */
-export function readAccentCandidates(css: string): Record<string, ThemedColor> {
-  const candidates: Record<string, ThemedColor> = {};
-  for (const [, name, body] of css.matchAll(/\.accent-([\w-]+)\s*\{([^}]*)\}/g)) {
-    const accent = name && body ? collect(body).accent : undefined;
-    if (name && accent) candidates[name] = accent;
-  }
-  return candidates;
-}

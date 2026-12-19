@@ -1,7 +1,7 @@
 ---
 /**
- * Living style guide: every token, type style and component in use, both themes side by
- * side, and the accent candidates. Built only in dev and Cloudflare preview deployments
+ * Living style guide: every token, type style and component in use, with both themes
+ * side by side. Built only in dev and Cloudflare preview deployments
  * (src/integrations/styleguide.ts). Internal tool, so its copy is English-only.
  */
 import Header from '../components/Header.astro';
@@ -9,11 +9,10 @@ import Prose from '../components/Prose.astro';
 import Section from '../components/Section.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { contrastRatio, readAccentCandidates, readThemeColors } from '../lib/color.ts';
+import { contrastRatio, readThemeColors } from '../lib/color.ts';
 import globalCss from '../styles/global.css?raw';
 
 const colors = readThemeColors(globalCss);
-const candidates = readAccentCandidates(globalCss);
 const themes = ['light', 'dark'] as const;
 
 function ratio(foreground: string, background: string): string {
@@ -33,10 +32,6 @@ const swatches = [
 /** Colours used for text, so their contrast against the page matters. */
 const textColors = new Set(['ink', 'muted', 'accent']);
 
-const candidateClasses: Record<string, string> = {
-  cinnabar: 'accent-cinnabar',
-  'ink-blue': 'accent-ink-blue',
-};
 const themeClasses = { light: 'theme-light', dark: 'theme-dark' } as const;
 
 const typeScale = [
@@ -119,59 +114,49 @@ const glyphSpecimens = [
     </div>
   </Section>
 
-  <Section id="accent" number="02" label="Accent candidates">
+  <Section id="accent" number="02" label="Accent">
     <p class="max-w-prose">
-      One accent, used sparingly: link underlines, the focus ring, the current page in the
-      navigation, section numbers and the mark in the wordmark. Pick one; the other is removed.
+      Ink blue, used sparingly: link underlines, the focus ring, the current page in the navigation,
+      section numbers, the blockquote rule and the mark in the wordmark.
+    </p>
+    <p class="mt-2 font-mono text-meta text-muted">
+      {colors.accent?.light} / {colors.accent?.dark} ·{' '}
+      {ratio(colors.accent?.light ?? '', colors.paper?.light ?? '')} light ·{' '}
+      {ratio(colors.accent?.dark ?? '', colors.paper?.dark ?? '')} dark
     </p>
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
-      {Object.entries(candidates).map(([name, accent]) => (
-        <div>
-          <h3 class="text-h3 capitalize">{name.replace('-', ' ')}</h3>
-          <p class="mt-1 font-mono text-meta text-muted">
-            {accent.light} / {accent.dark} · {ratio(accent.light, colors.paper?.light ?? '')} light
-            · {ratio(accent.dark, colors.paper?.dark ?? '')} dark
-          </p>
-          <div class="mt-4 grid gap-4">
-            {themes.map((theme) => (
-              <div
-                class={`${candidateClasses[name]} ${themeClasses[theme]} rounded-sm border border-rule bg-paper p-5 text-ink`}
-              >
-                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3">
-                  <span class="inline-flex items-center gap-2.5 font-mono text-meta font-semibold tracking-[0.24em]">
-                    <span aria-hidden="true" class="size-2 bg-accent" />
-                    TANPK
-                  </span>
-                  <span class="flex gap-5 text-small">
-                    <span>About</span>
-                    <span class="underline decoration-accent decoration-2 underline-offset-[0.22em]">
-                      Projects
-                    </span>
-                    <span>Notes</span>
-                  </span>
-                </div>
-                <SectionLabel as="p" number="01" class="mt-5">
-                  Focus
-                </SectionLabel>
-                <p class="mt-3">
-                  Lakehouse platforms that people can trust, and{' '}
-                  <a href="#accent">a link in running text</a>.
-                </p>
-                <div class="prose mt-4">
-                  <blockquote>
-                    <p>Engineering quality over unnecessary complexity.</p>
-                  </blockquote>
-                </div>
-                <p class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
-                  <span class="rounded-xs outline-2 outline-offset-3 outline-accent">
-                    Focus ring
-                  </span>
-                  <span class="bg-accent/20 px-1">Selected text</span>
-                  <span class="label-meta text-accent">Exploring</span>
-                </p>
-              </div>
-            ))}
+      {themes.map((theme) => (
+        <div class={`${themeClasses[theme]} rounded-sm border border-rule bg-paper p-5 text-ink`}>
+          <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3">
+            <span class="inline-flex items-center gap-2.5 font-mono text-meta font-semibold tracking-[0.24em]">
+              <span aria-hidden="true" class="size-2 bg-accent" />
+              TANPK
+            </span>
+            <span class="flex gap-5 text-small">
+              <span>About</span>
+              <span class="underline decoration-accent decoration-2 underline-offset-[0.22em]">
+                Projects
+              </span>
+              <span>Notes</span>
+            </span>
           </div>
+          <SectionLabel as="p" number="01" class="mt-5">
+            Focus
+          </SectionLabel>
+          <p class="mt-3">
+            Lakehouse platforms that people can trust, and{' '}
+            <a href="#accent">a link in running text</a>.
+          </p>
+          <div class="prose mt-4">
+            <blockquote>
+              <p>Engineering quality over unnecessary complexity.</p>
+            </blockquote>
+          </div>
+          <p class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
+            <span class="rounded-xs outline-2 outline-offset-3 outline-accent">Focus ring</span>
+            <span class="bg-accent/20 px-1">Selected text</span>
+            <span class="label-meta text-accent">Exploring</span>
+          </p>
         </div>
       ))}
     </div>

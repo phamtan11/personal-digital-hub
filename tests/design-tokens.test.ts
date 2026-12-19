@@ -2,16 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { formatDate, isoDate } from '../src/i18n/format.ts';
-import {
-  contrastRatio,
-  readAccentCandidates,
-  readThemeColors,
-  type ThemedColor,
-} from '../src/lib/color.ts';
+import { contrastRatio, readThemeColors, type ThemedColor } from '../src/lib/color.ts';
 
 const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const colors = readThemeColors(css);
-const candidates = readAccentCandidates(css);
 const themes = ['light', 'dark'] as const;
 
 function token(name: string): ThemedColor {
@@ -48,16 +42,6 @@ describe('design tokens', () => {
       });
     }
   }
-
-  it('declares at least one accent candidate, each meeting 4.5:1 on paper in both themes', () => {
-    assert.ok(Object.keys(candidates).length > 0, 'no .accent-* candidates found');
-    for (const [name, accent] of Object.entries(candidates)) {
-      for (const theme of themes) {
-        const ratio = contrastRatio(accent[theme], token('paper')[theme]);
-        assert.ok(ratio >= 4.5, `${name} (${theme}) is ${ratio.toFixed(2)}:1`);
-      }
-    }
-  });
 });
 
 describe('date formatting', () => {

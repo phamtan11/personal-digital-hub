@@ -25,8 +25,8 @@
   --color-ink: light-dark(#1c1b19, #e8e6e1);
   --color-muted: light-dark(#5f5c55, #a8a49b);
   --color-rule: light-dark(#e2dfd7, #33312d);
-  /* PROVISIONAL accent (cinnabar) until the choice in the style guide is made. */
-  --color-accent: light-dark(#b0412e, #e58a6e);
+  /* Ink blue. Used sparingly: links, focus ring, current page, small marks. */
+  --color-accent: light-dark(#1f4e79, #8cb4dc);
 
   --font-serif: 'Newsreader', 'Newsreader Fallback', 'Times New Roman', serif;
   --font-sans: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, sans-serif;
@@ -160,19 +160,11 @@
   }
 }
 
-/* Used by the style guide to show both themes and both accent candidates side by side. */
+/* Used by the style guide to show both themes side by side. */
 .theme-light {
   color-scheme: light;
 }
 
 .theme-dark {
   color-scheme: dark;
-}
-
-.accent-cinnabar {
-  --color-accent: light-dark(#b0412e, #e58a6e);
-}
-
-.accent-ink-blue {
-  --color-accent: light-dark(#1f4e79, #8cb4dc);
 }
