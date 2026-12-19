@@ -1,0 +1,90 @@
+# Architecture
+
+The site is a set of static HTML and CSS files, built by Astro and served by Cloudflare Pages.
+There is no server code, no database and no client-side JavaScript. The decisions behind this are
+recorded in [adr/](adr/).
+
+## How a change reaches the site
+
+```text
+edit Markdown / code ──► pull request ──► GitHub Actions: npm run validate + link check
+                               │
+                               └──────► Cloudflare Pages: npm run build ──► preview URL
+merge to main ─────────────────────────► Cloudflare Pages: npm run build ──► tanpk.id.vn
+```
+
+GitHub Actions only validates. Cloudflare Pages builds and deploys through its own Git
+integration, so no deployment secrets exist in this repository or in GitHub.
+
+## Source layout and responsibilities
+
+| Path                    | Responsibility                                                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`            | Routes only. Each file is a few lines that render a view with a fixed `locale`. Vietnamese routes live in `src/pages/vi/`.    |
+| `src/views/`            | The body of each page, shared by both languages. A view takes `locale` and never hard-codes copy.                             |
+| `src/layouts/`          | The document shell: `<html lang>`, metadata, canonical URL, `hreflang` alternates, skip link, header and language switcher.   |
+| `src/i18n/`             | `config.ts` (locales), `ui.ts` (interface strings, type-checked for parity), `utils.ts` (pure path helpers).                  |
+| `src/content/`          | Long-form content as Markdown/YAML, validated by Zod schemas in `src/content.config.ts` (added in Phase 3).                   |
+| `src/styles/global.css` | Tailwind entry point and design tokens (`@theme`). Dark mode follows `prefers-color-scheme`.                                  |
+| `src/integrations/`     | Build hooks. `localized-not-found.ts` moves `vi/404/index.html` to `vi/404.html` so Pages serves it for unknown `/vi/*` URLs. |
+| `public/`               | Served as-is: `_headers` (security headers), `_redirects`, `favicon.svg`, `robots.txt`.                                       |
+| `scripts/`              | `validate-content.ts` (bilingual rules, before the build) and `audit-dist.ts` (checks the built HTML).                        |
+
+Pure modules (`src/i18n/*.ts`, `src/lib/*.ts`) import nothing from Astro, so the same code runs in
+the build, in `node --test` and in the scripts.
+
+## Languages
+
+English is served at `/` and Vietnamese at `/vi/`, with identical path segments
+(`/projects/x/` ↔ `/vi/projects/x/`). Every page declares its language in `<html lang>`, a
+canonical URL, and `hreflang` alternates for both languages plus `x-default` (English). The
+language switcher links to the same page in the other language. There is no automatic
+redirect based on the browser's language. See [ADR 0002](adr/0002-i18n-url-scheme.md).
+
+## Security model
+
+- **No JavaScript, no inline styles.** This makes a very strict Content-Security-Policy possible
+  (`script-src 'none'; style-src 'self'`), set in `public/_headers`. `audit-dist.ts` fails the
+  build output if a `<script>` (other than JSON-LD data), `<style>` or `style=""` appears.
+- **Other headers:** `nosniff`, a strict referrer policy, a restrictive `Permissions-Policy`,
+  `frame-ancestors 'none'`, and HSTS on a ramp (see [deployment](deployment.md)).
+- **No secrets.** The build needs none. GitHub secret scanning with push protection is enabled
+  on the repository.
+- **Supply chain.** Exact dependency versions, a committed lockfile, GitHub Actions pinned to
+  commit SHAs, and monthly Dependabot updates.
+
+### Known advisories
+
+`npm audit` reports moderate advisories in `css-what`, reached through `astro → svgo →
+css-select`. `svgo` only optimises this repository's own SVG files at build time, so no
+untrusted CSS reaches it. npm's suggested "fix" is a downgrade to Astro 5, so this is accepted
+until Astro ships an updated `svgo`; Dependabot will pick that up.
+
+## Quality gates
+
+Every pull request must pass `npm run validate` and the link check in CI:
+
+1. **Formatting and lint:** Prettier, ESLint (TypeScript strict rules and template accessibility rules).
+2. **Types:** `astro check` over `.astro` and `.ts` files; TypeScript strictest settings.
+3. **Unit tests:** `node --test` over the pure helpers.
+4. **Content rules:** `validate-content.ts` fails if a core page, the home data or a project is
+   missing a language. It warns about untranslated notes, a stale Now page (over 90 days) and
+   translations whose heading structure differs.
+5. **Build**, then **output audit** (`audit-dist.ts`). Every page must have:
+   - the correct `<html lang>`, exactly one `<title>` and `<h1>`, and a meta description;
+   - an absolute canonical URL;
+   - reciprocal `hreflang` alternates for every language plus `x-default`.
+
+   Internal links must resolve and keep the trailing slash. No `.js` files may exist in `dist/`.
+
+6. **Links:** `lychee --offline --include-fragments` over `dist/`.
+
+**Performance budgets:** 0 KB JavaScript, CSS ≤ 20 KB gzipped, at most 4 font files on first
+view, and images through `astro:assets`. The release checklist (Lighthouse, axe, real devices,
+security headers) is in [plan-v1.md](plan-v1.md#5-quality-bar-good-enough-made-measurable).
+
+## Deliberately not included
+
+React or other client frameworks, a CMS, a database, server functions, analytics, comments,
+site search, a dark-mode toggle, end-to-end or visual-regression tests. Each can be added
+later through an ADR if a real need appears.

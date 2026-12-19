@@ -1,0 +1,54 @@
+/**
+ * Interface strings. English is the source of truth; every other locale must
+ * provide exactly the same keys (a missing or extra key is a type error).
+ * Long-form copy belongs in src/content/, not here.
+ */
+import type { Locale } from './config.ts';
+
+const en = {
+  'site.name': 'Tan Pham',
+  'site.positioning': 'Engineering Manager · Data & AI Engineering',
+  'site.role':
+    'Engineering Manager working in Data Engineering, with a focus on Finance and Banking domains.',
+  'home.title': 'Tan Pham — Engineering Manager · Data & AI Engineering',
+  'home.description':
+    'Personal site of Tan Pham, Engineering Manager working in Data Engineering, with a focus on Finance and Banking domains.',
+  'home.inProgress': 'This site is being built. Projects, notes and more will appear here soon.',
+  'nav.skipToContent': 'Skip to content',
+  'nav.homeLink': 'TANPK, home',
+  'nav.language': 'Language',
+  'notFound.title': 'Page not found',
+  'notFound.metaTitle': 'Page not found — Tan Pham',
+  'notFound.description': 'The page you are looking for does not exist.',
+  'notFound.body': 'The page you are looking for does not exist or has moved.',
+  'notFound.backHome': 'Back to the home page',
+} as const;
+
+type UiKey = keyof typeof en;
+
+const vi: Record<UiKey, string> = {
+  'site.name': 'Tân Phạm',
+  'site.positioning': 'Engineering Manager · Data & AI Engineering',
+  'site.role':
+    'Engineering Manager trong lĩnh vực Data Engineering, tập trung vào mảng Tài chính và Ngân hàng.',
+  'home.title': 'Tân Phạm — Engineering Manager · Data & AI Engineering',
+  'home.description':
+    'Trang cá nhân của Tân Phạm, Engineering Manager trong lĩnh vực Data Engineering, tập trung vào mảng Tài chính và Ngân hàng.',
+  'home.inProgress':
+    'Trang web đang được xây dựng. Các dự án, ghi chép và nhiều nội dung khác sẽ sớm có tại đây.',
+  'nav.skipToContent': 'Chuyển đến nội dung chính',
+  'nav.homeLink': 'TANPK, trang chủ',
+  'nav.language': 'Ngôn ngữ',
+  'notFound.title': 'Không tìm thấy trang',
+  'notFound.metaTitle': 'Không tìm thấy trang — Tân Phạm',
+  'notFound.description': 'Trang bạn tìm không tồn tại.',
+  'notFound.body': 'Trang bạn đang tìm không tồn tại hoặc đã được chuyển đi.',
+  'notFound.backHome': 'Quay về trang chủ',
+};
+
+export const ui: Record<Locale, Record<UiKey, string>> = { en, vi };
+
+/** Returns the interface strings for a locale. */
+export function t(locale: Locale): Record<UiKey, string> {
+  return ui[locale];
+}

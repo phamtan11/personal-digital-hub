@@ -1,0 +1,87 @@
+---
+/**
+ * The document shell for every page: <html lang>, metadata, canonical URL,
+ * hreflang alternates, skip link, header with the language switcher.
+ * Phase 2 replaces the minimal header styling; Phase 3 moves metadata into <Seo>.
+ */
+import '../styles/global.css';
+import { localeNames, locales } from '../i18n/config.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import { alternatesFor, localizePath, parsePath } from '../i18n/utils.ts';
+import { wordmark } from '../lib/site.ts';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Not-found pages get no canonical URL or alternates, and are marked noindex. */
+  notFound?: boolean;
+}
+
+const { locale, title, description, notFound = false } = Astro.props;
+const strings = t(locale);
+
+const site = Astro.site;
+if (!site) throw new Error('`site` must be set in astro.config.mjs');
+
+const canonical = new URL(Astro.url.pathname, site).href;
+const alternates = alternatesFor(Astro.url.pathname).map((alternate) => ({
+  ...alternate,
+  href: new URL(alternate.path, site).href,
+}));
+
+// The switcher keeps the reader on the same page in the other language.
+// From a not-found page there is no equivalent page, so it goes to that language's home.
+const neutralPath = notFound ? '/' : parsePath(Astro.url.pathname).path;
+const otherLocales = locales.filter((candidate) => candidate !== locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={canonical} />}
+    {!notFound &&
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+      ))}
+  </head>
+  <body class="flex flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-10 focus:bg-paper focus:px-4 focus:py-2"
+    >
+      {strings['nav.skipToContent']}
+    </a>
+    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-6 px-6 py-6">
+      <a
+        href={localizePath('/', locale)}
+        aria-label={strings['nav.homeLink']}
+        class="font-mono text-sm font-semibold tracking-[0.2em] no-underline"
+      >
+        {wordmark}
+      </a>
+      <nav aria-label={strings['nav.language']}>
+        <ul class="flex gap-4 text-sm">
+          {otherLocales.map((target) => (
+            <li>
+              <a href={localizePath(neutralPath, target)} lang={target} hreflang={target}>
+                {localeNames[target]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-6">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+# Conventions
+
+## Code
+
+- **Formatting and lint** are automatic: `npm run format` and `npm run lint`. Don't argue with
+  Prettier.
+- **TypeScript** uses the strictest settings, plus `erasableSyntaxOnly`: no `enum`, `namespace`
+  or parameter properties, so `.ts` files run directly under Node's type stripping.
+- **Pure modules** (`src/i18n/`, `src/lib/`) import nothing from Astro and use explicit `.ts`
+  extensions in relative imports. That keeps them testable with `node --test` and importable
+  from `scripts/`.
+- **Pages are thin.** A file in `src/pages/` (or `src/pages/vi/`) only renders a view with a
+  fixed `locale`. Logic and markup live in `src/views/` and `src/components/`.
+- **No hard-coded copy** in components or views. Interface strings go in `src/i18n/ui.ts` (both
+  languages, enforced by types). Long-form text goes in `src/content/`.
+- **Naming:** components, views and layouts are `PascalCase.astro`; modules are
+  `kebab-case.ts` or a single word; content files are `kebab-case.md`.
+
+## Styling
+
+- Use Tailwind utilities with tokens from `@theme` in `src/styles/global.css`. Add a token
+  rather than hard-coding a colour or font.
+- **No inline styles:** no `style=""` attributes and no `define:vars`. The Content-Security-Policy
+  forbids them and the dist audit fails on them. Component `<style>` blocks are fine, because
+  they compile to the external stylesheet.
+- **Accessibility** is part of done: semantic elements, one `<h1>` per page, visible focus, text
+  contrast of at least 4.5:1, and status never conveyed by colour alone.
+
+## Client-side JavaScript
+
+The budget is **0 KB**. Adding any client script (including an Astro island) requires an ADR
+that explains the need, its size, and the CSP change.
+
+## Dependencies
+
+- Versions are exact (`.npmrc` sets `save-exact`), and `package-lock.json` is committed.
+- **A new runtime dependency needs a justification** in its pull request: what it does that a
+  few lines of code cannot.
+- Dependabot opens grouped updates monthly. **TypeScript 7 is held back** until
+  `@astrojs/check` (TS ^5 / ^6) and `typescript-eslint` (< 6.1) support it. `@types/node` stays
+  on the major version that matches `.nvmrc`.
+- Use `eslint-plugin-jsx-a11y-x`, not `eslint-plugin-jsx-a11y`. The latter does not support
+  ESLint 10, and `eslint-plugin-astro` loads either one.
+
+## Git
+
+- `main` is always deployable. Work happens on short-lived branches (`phase/2-design-system`,
+  `content/about-page`, `fix/...`), with one pull request per change. Squash-merge into `main`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `feat:`, `fix:`, `content:`, `docs:`, `chore:`, `ci:`.
+- Commits use the GitHub **noreply** email address, never a personal one. It is set for this
+  repository with `git config user.email`.
+- Every pull request completes the privacy checklist in the template. The repository is public.

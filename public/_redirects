@@ -1,0 +1,8 @@
+# Cloudflare Pages redirects.
+#
+# Reserved for short links to future subdomain applications (docs/adr/0005-subdomain-policy.md),
+# added only once the application exists, for example:
+#   /radar/  https://radar.tanpk.id.vn/  302
+#
+# The www → apex redirect is a Cloudflare Redirect Rule, not a rule in this file
+# (see docs/deployment.md).

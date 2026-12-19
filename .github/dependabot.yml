@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      styling:
+        patterns: ['tailwindcss', '@tailwindcss/*']
+      tooling:
+        patterns:
+          [
+            'eslint',
+            'eslint-*',
+            '@eslint/*',
+            'typescript-eslint',
+            'prettier',
+            'prettier-*',
+            '@types/*',
+          ]
+    ignore:
+      # TypeScript 7 is blocked until @astrojs/check and typescript-eslint support it
+      # (docs/conventions.md, "Dependencies").
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Stay on the Node 24 LTS type definitions to match .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

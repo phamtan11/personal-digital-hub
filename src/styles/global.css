@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. M1 uses system font stacks; Phase 2 replaces them with the
+ * self-hosted Newsreader / Be Vietnam Pro pair and finalises the accent colour.
+ */
+@theme {
+  --color-paper: #faf9f6;
+  --color-ink: #1c1b19;
+  --color-muted: #5f5c55;
+  --color-rule: #e4e1da;
+
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #141412;
+      --color-ink: #e8e6e1;
+      --color-muted: #a8a49b;
+      --color-rule: #34322e;
+    }
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+  }
+
+  /* Vietnamese diacritics stack vertically and need a little more room. */
+  :lang(vi) body {
+    line-height: 1.7;
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
