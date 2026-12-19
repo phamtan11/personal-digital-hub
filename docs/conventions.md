@@ -12,19 +12,24 @@
 - **Pages are thin.** A file in `src/pages/` (or `src/pages/vi/`) only renders a view with a
   fixed `locale`. Logic and markup live in `src/views/` and `src/components/`.
 - **No hard-coded copy** in components or views. Interface strings go in `src/i18n/ui.ts` (both
-  languages, enforced by types). Long-form text goes in `src/content/`.
+  languages, enforced by types). Long-form text goes in `src/content/`. The style guide
+  (`src/styleguide/`) is the exception: it is an internal tool, in English only.
+- **Whitespace in templates.** Astro 7 drops whitespace that spans a line break, following JSX
+  rules. Where a space between text and an element matters, write it as `{' '}`.
 - **Naming:** components, views and layouts are `PascalCase.astro`; modules are
   `kebab-case.ts` or a single word; content files are `kebab-case.md`.
 
 ## Styling
 
 - Use Tailwind utilities with tokens from `@theme` in `src/styles/global.css`. Add a token
-  rather than hard-coding a colour or font.
+  rather than hard-coding a colour or font. The tokens and rules are described in
+  [design-system.md](design-system.md). Check changes in the style guide (`/styleguide/`).
 - **No inline styles:** no `style=""` attributes and no `define:vars`. The Content-Security-Policy
   forbids them and the dist audit fails on them. Component `<style>` blocks are fine, because
   they compile to the external stylesheet.
 - **Accessibility** is part of done: semantic elements, one `<h1>` per page, visible focus, text
-  contrast of at least 4.5:1, and status never conveyed by colour alone.
+  contrast of at least 4.5:1, touch targets of at least 24 px (44 px in navigation), and
+  status never conveyed by colour alone.
 
 ## Client-side JavaScript
 
