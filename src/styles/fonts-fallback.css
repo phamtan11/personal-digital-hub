@@ -1,0 +1,51 @@
+/*
+ * Metric-matched fallback faces. While the web fonts load (font-display: swap), text is
+ * drawn in a local font scaled to the same average width, so lines wrap the same way
+ * and the swap causes no layout shift.
+ *
+ * Values were measured in headless Chrome by comparing canvas text widths and font
+ * bounding boxes for a mixed English/Vietnamese sample at 100px (docs/design-system.md,
+ * "Fallback fonts"). Re-measure if the font versions or the fallback fonts change.
+ * Where a local font is missing (e.g. Android), the face is skipped and the next
+ * family in the stack is used.
+ */
+
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  font-weight: 100 500;
+  size-adjust: 105.03%;
+  ascent-override: 70.46%;
+  descent-override: 24.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 103.45%;
+  ascent-override: 71.53%;
+  descent-override: 25.13%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 500;
+  size-adjust: 108.83%;
+  ascent-override: 91.89%;
+  descent-override: 23.89%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 103.18%;
+  ascent-override: 96.91%;
+  descent-override: 25.2%;
+  line-gap-override: 0%;
+}
