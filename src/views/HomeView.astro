@@ -3,6 +3,7 @@
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { homeGraph } from '../lib/structured-data.ts';
 
 interface Props {
   locale: Locale;
@@ -12,7 +13,12 @@ const { locale } = Astro.props;
 const strings = t(locale);
 ---
 
-<BaseLayout locale={locale} title={strings['home.title']} description={strings['home.description']}>
+<BaseLayout
+  locale={locale}
+  title={strings['home.title']}
+  description={strings['home.description']}
+  jsonLd={homeGraph(locale)}
+>
   <section class="py-20 sm:py-28 lg:py-36">
     <h1 class="text-display">{strings['site.name']}</h1>
     <p class="mt-8 text-lead">

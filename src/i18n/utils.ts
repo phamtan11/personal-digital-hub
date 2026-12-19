@@ -42,11 +42,34 @@ export interface Alternate {
   path: string;
 }
 
-/** hreflang alternates for a pathname: one per locale, plus x-default pointing at the default locale. */
-export function alternatesFor(pathname: string): Alternate[] {
+/**
+ * hreflang alternates for a pathname: one per locale the page exists in, plus x-default,
+ * which points at the default locale's version (or the only version, if that is missing).
+ */
+export function alternatesFor(
+  pathname: string,
+  available: readonly Locale[] = locales,
+): Alternate[] {
   const { path } = parsePath(pathname);
+  const present = locales.filter((locale) => available.includes(locale));
+  const fallback = present.includes(defaultLocale) ? defaultLocale : present[0];
   return [
-    ...locales.map((locale) => ({ hreflang: locale, path: localizePath(path, locale) })),
-    { hreflang: 'x-default', path: localizePath(path, defaultLocale) },
+    ...present.map((locale) => ({ hreflang: locale, path: localizePath(path, locale) })),
+    ...(fallback ? [{ hreflang: 'x-default' as const, path: localizePath(path, fallback) }] : []),
   ];
+}
+
+/**
+ * Where the language switcher sends a reader who picks `target` (docs/adr/0002): the same
+ * page in that language, or, when the page has no translation, that language's version of
+ * `fallbackPath` (the section index, which lists what is not translated yet).
+ */
+export function switchTarget(
+  path: string,
+  target: Locale,
+  available: readonly Locale[] = locales,
+  fallbackPath = '/',
+): { href: string; translated: boolean } {
+  const translated = available.includes(target);
+  return { href: localizePath(translated ? path : fallbackPath, target), translated };
 }

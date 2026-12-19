@@ -1,7 +1,7 @@
 ---
 /**
- * The document shell for every page: <html lang>, metadata, font preloads, canonical URL,
- * hreflang alternates, skip link, header and footer. Phase 3 moves metadata into <Seo>.
+ * The document shell for every page: <html lang>, metadata (via <Seo>), font preloads,
+ * skip link, header and footer.
  */
 import '../styles/global.css';
 import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
@@ -10,9 +10,12 @@ import sansLatin from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400
 import sansVietnamese from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import type { ArticleDates, SocialImage } from '../components/Seo.astro';
 import type { Locale } from '../i18n/config.ts';
+import { locales } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
-import { alternatesFor, parsePath } from '../i18n/utils.ts';
+import { parsePath } from '../i18n/utils.ts';
 
 interface Props {
   locale: Locale;
@@ -24,19 +27,30 @@ interface Props {
    * and the language switcher goes to the other language's home page.
    */
   indexable?: boolean | undefined;
+  /** Languages this page exists in. Default: all. */
+  available?: readonly Locale[] | undefined;
+  /** Locale-neutral section index the language switcher uses where a translation is missing. */
+  fallbackPath?: string | undefined;
+  image?: SocialImage | undefined;
+  article?: ArticleDates | undefined;
+  jsonLd?: Record<string, unknown> | undefined;
 }
 
-const { locale, title, description, indexable = true } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  indexable = true,
+  available = locales,
+  fallbackPath = '/',
+  image,
+  article,
+  jsonLd,
+} = Astro.props;
 
-const site = Astro.site;
-if (!site) throw new Error('`site` must be set in astro.config.mjs');
-
-const canonical = new URL(Astro.url.pathname, site).href;
-const alternates = alternatesFor(Astro.url.pathname).map((alternate) => ({
-  ...alternate,
-  href: new URL(alternate.path, site).href,
-}));
-const switchPath = indexable ? parsePath(Astro.url.pathname).path : '/';
+const translation = indexable
+  ? { path: parsePath(Astro.url.pathname).path, available, fallbackPath }
+  : { path: '/', available: [], fallbackPath: '/' };
 
 // Preload the font files the first screen needs: the Latin subsets everywhere, plus the
 // Vietnamese subsets on Vietnamese pages. Other subsets and weights load on demand.
@@ -51,19 +65,21 @@ const fontPreloads =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <Seo
+      locale={locale}
+      title={title}
+      description={description}
+      indexable={indexable}
+      available={available}
+      image={image}
+      article={article}
+      jsonLd={jsonLd}
+    />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
-    {!indexable && <meta name="robots" content="noindex" />}
-    {indexable && <link rel="canonical" href={canonical} />}
-    {indexable &&
-      alternates.map((alternate) => (
-        <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
-      ))}
   </head>
   <body class="flex min-h-dvh flex-col">
     <a
@@ -72,7 +88,7 @@ const fontPreloads =
     >
       {t(locale)['nav.skipToContent']}
     </a>
-    <Header locale={locale} switchPath={switchPath} />
+    <Header locale={locale} translation={translation} />
     <main id="main" class="site-container flex-1">
       <slot />
     </main>

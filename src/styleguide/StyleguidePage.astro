@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Prose from '../components/Prose.astro';
 import Section from '../components/Section.astro';
 import SectionLabel from '../components/SectionLabel.astro';
+import { locales } from '../i18n/config.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contrastRatio, readThemeColors } from '../lib/color.ts';
 import globalCss from '../styles/global.css?raw';
@@ -33,6 +34,7 @@ const swatches = [
 const textColors = new Set(['ink', 'muted', 'accent']);
 
 const themeClasses = { light: 'theme-light', dark: 'theme-dark' } as const;
+const specimenTranslation = { path: '/', available: locales, fallbackPath: '/' };
 
 const typeScale = [
   { name: 'display', className: 'text-display', en: 'Tan Pham', vi: 'Tân Phạm' },
@@ -286,10 +288,18 @@ GROUP BY account_id;`}</code></pre>
     </p>
     <div class="mt-8 grid gap-6">
       <div class="overflow-hidden rounded-sm border border-rule">
-        <Header locale="en" switchPath="/" specimen={{ currentPath: '/projects/' }} />
+        <Header
+          locale="en"
+          translation={specimenTranslation}
+          specimen={{ currentPath: '/projects/' }}
+        />
       </div>
       <div lang="vi" class="overflow-hidden rounded-sm border border-rule">
-        <Header locale="vi" switchPath="/" specimen={{ currentPath: '/notes/' }} />
+        <Header
+          locale="vi"
+          translation={specimenTranslation}
+          specimen={{ currentPath: '/notes/' }}
+        />
       </div>
     </div>
   </Section>

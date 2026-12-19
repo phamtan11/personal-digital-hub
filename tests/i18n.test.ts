@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { locales } from '../src/i18n/config.ts';
 import { ui } from '../src/i18n/ui.ts';
-import { alternatesFor, localizePath, parsePath, withTrailingSlash } from '../src/i18n/utils.ts';
+import { noteCategories } from '../src/lib/content-schemas.ts';
+import {
+  alternatesFor,
+  localizePath,
+  parsePath,
+  switchTarget,
+  withTrailingSlash,
+} from '../src/i18n/utils.ts';
 
 describe('withTrailingSlash', () => {
   it('adds the leading and trailing slash to page paths', () => {
@@ -67,6 +74,41 @@ describe('alternatesFor', () => {
     assert.deepEqual(alternatesFor('/about/'), expected);
     assert.deepEqual(alternatesFor('/vi/about/'), expected);
   });
+
+  it('lists only the languages a page exists in', () => {
+    assert.deepEqual(alternatesFor('/notes/only-english/', ['en']), [
+      { hreflang: 'en', path: '/notes/only-english/' },
+      { hreflang: 'x-default', path: '/notes/only-english/' },
+    ]);
+  });
+
+  it('points x-default at the only version when the default language is missing', () => {
+    assert.deepEqual(alternatesFor('/vi/notes/chi-tieng-viet/', ['vi']), [
+      { hreflang: 'vi', path: '/vi/notes/chi-tieng-viet/' },
+      { hreflang: 'x-default', path: '/vi/notes/chi-tieng-viet/' },
+    ]);
+  });
+});
+
+describe('switchTarget', () => {
+  it('links to the same page in the other language when it exists', () => {
+    assert.deepEqual(switchTarget('/about/', 'vi'), { href: '/vi/about/', translated: true });
+    assert.deepEqual(switchTarget('/about/', 'en', ['en', 'vi']), {
+      href: '/about/',
+      translated: true,
+    });
+  });
+
+  it('falls back to the section index when there is no translation', () => {
+    assert.deepEqual(switchTarget('/notes/only-english/', 'vi', ['en'], '/notes/'), {
+      href: '/vi/notes/',
+      translated: false,
+    });
+  });
+
+  it('falls back to the home page by default', () => {
+    assert.deepEqual(switchTarget('/missing/', 'vi', []), { href: '/vi/', translated: false });
+  });
 });
 
 describe('ui strings', () => {
@@ -77,6 +119,14 @@ describe('ui strings', () => {
       for (const [key, value] of Object.entries(ui[locale])) {
         assert.ok(value.trim().length > 0, `"${locale}.${key}" is empty`);
       }
+    }
+  });
+});
+
+describe('content labels', () => {
+  it('has a label for every note category', () => {
+    for (const category of noteCategories) {
+      assert.ok(`category.${category}` in ui.en, `missing label for "${category}"`);
     }
   });
 });
