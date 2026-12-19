@@ -1,7 +1,7 @@
 # Content guide
 
-How to write and publish content for the site. The content collections and their schemas
-arrive in Phase 3; the rules below apply from the start.
+How to write and publish content for the site: voice, privacy, the two languages, and the
+format of each file.
 
 ## Voice
 
@@ -57,5 +57,114 @@ repository is public. Git does not back that folder up, so back it up yourself i
 
 ## Adding content
 
-Step-by-step instructions for pages, projects and notes will be added in Phase 3, together with
-the content schemas.
+All content lives in `src/content/`. File and folder names become URLs, so they are lowercase
+kebab-case (`github-radar`, `lakehouse-notes`).
+
+```text
+src/content/
+  home/en.yaml, home/vi.yaml                 home page sections
+  pages/en/about.md, pages/vi/about.md       also now.md and contact.md
+  projects/<slug>/meta.yaml                  facts that don't depend on the language
+  projects/<slug>/en.md, projects/<slug>/vi.md
+  notes/en/<slug>.md, notes/vi/<slug>.md     same file name = same note
+```
+
+`npm run validate` (and CI) checks everything below. Field values are checked during the
+build, with a message that names the file and the field. `validate-content` reports:
+
+- a missing translation;
+- an impossible date;
+- any file outside this layout. The build would otherwise skip it silently (e.g. `abuot.md`).
+
+**Dates** are written `YYYY-MM-DD`, start months `"YYYY-MM"` (in quotes). Text fields have
+length limits. Descriptions and summaries are at most 160 characters, because search engines
+show them.
+
+### Home page: `home/<locale>.yaml`
+
+```yaml
+intro: One or two sentences under the name. # up to 320 characters
+focus: # exactly four
+  - title: Data
+    line: One line about it.
+  - title: AI
+    line: …
+  - title: Engineering
+    line: …
+  - title: Leadership
+    line: …
+principles: # three to six, shown as 01–06
+  - title: Practical execution
+    line: One sentence.
+```
+
+The name, role line and button labels are interface text in `src/i18n/ui.ts`.
+
+### About, Now, Contact: `pages/<locale>/<name>.md`
+
+```markdown
+---
+title: About
+description: One sentence for search results and link previews.
+updatedAt: 2026-12-20
+---
+
+## First section
+
+Text in Markdown.
+```
+
+`updatedAt` is shown on the page. CI warns when the Now page is more than 90 days old.
+
+### Projects: `projects/<slug>/`
+
+`meta.yaml` holds the facts both languages share:
+
+```yaml
+status: exploring # exploring, in-progress, experimental, completed or paused
+featured: true # shown on the home page
+order: 1 # position in lists, lowest first
+startedAt: '2026-11'
+updatedAt: 2026-12-20
+stack: [Python, DuckDB] # only what is actually used
+links: # only links that exist and are public; all optional
+  repo: https://github.com/…
+  live: https://…
+  docs: https://…
+disclaimers: [not-investment-advice, not-affiliated-buffett] # optional
+```
+
+`en.md` and `vi.md` hold the text:
+
+```markdown
+---
+name: GitHub Radar
+summary: One sentence, also the description in search results.
+problem: The problem in two or three sentences.
+objectives:
+  - First objective
+learnings: # optional; the section is hidden when empty
+  - First learning
+---
+
+Optional longer text in Markdown, e.g. the approach and what comes next.
+```
+
+### Notes: `notes/<locale>/<slug>.md`
+
+```markdown
+---
+title: The title
+description: One sentence for the list, search results and link previews.
+publishedAt: 2026-12-20
+updatedAt: 2026-12-28 # optional, not earlier than publishedAt
+category: data-engineering
+draft: true # optional; drafts never reach the live site
+---
+
+Text in Markdown.
+```
+
+Categories: `data-engineering`, `ai-engineering`, `architecture`, `engineering-management`,
+`learning`. A note in one language only is allowed. On that note, the language switcher points
+to the other language's list of notes.

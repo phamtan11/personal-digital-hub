@@ -3,7 +3,7 @@
 Source for **[tanpk.id.vn](https://tanpk.id.vn)**, the personal site of Tan Pham (Tân Phạm),
 Engineering Manager · Data & AI Engineering.
 
-> **Status: design system (Phase 2).** The site is not launched yet: every response carries
+> **Status: content and SEO plumbing (Phase 3).** The site is not launched yet: every response carries
 > `X-Robots-Tag: noindex` until launch. Roadmap and quality bar: [docs/plan-v1.md](docs/plan-v1.md).
 
 ## Principles
@@ -33,37 +33,38 @@ npm run validate
 
 ## Scripts
 
-| Script                                    | What it does                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`                             | Development server with hot reload                                    |
-| `npm run build`                           | Static build into `dist/`                                             |
-| `npm run preview`                         | Serves `dist/` locally                                                |
-| `npm run check`                           | Type-checks `.astro` and `.ts` files                                  |
-| `npm run lint`                            | ESLint, including accessibility rules for templates                   |
-| `npm run format` / `npm run format:check` | Prettier                                                              |
-| `npm test`                                | Unit tests with Node's built-in test runner                           |
-| `npm run validate:content`                | Bilingual content rules (see [content guide](docs/content-guide.md))  |
-| `npm run audit`                           | Checks the build: metadata, links, no JS or inline styles, CSS budget |
-| `npm run validate`                        | All of the above, in CI order                                         |
+| Script                                    | What it does                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                             | Development server with hot reload                                             |
+| `npm run build`                           | Static build into `dist/`                                                      |
+| `npm run preview`                         | Serves `dist/` locally                                                         |
+| `npm run check`                           | Type-checks `.astro` and `.ts` files                                           |
+| `npm run lint`                            | ESLint, including accessibility rules for templates                            |
+| `npm run format` / `npm run format:check` | Prettier                                                                       |
+| `npm test`                                | Unit tests with Node's built-in test runner                                    |
+| `npm run validate:content`                | Bilingual content rules (see [content guide](docs/content-guide.md))           |
+| `npm run audit`                           | Checks the build: metadata, links, sitemap, no JS or inline styles, CSS budget |
+| `npm run validate`                        | All of the above, in CI order                                                  |
 
 ## Project structure
 
 ```text
 .github/        CI workflow, Dependabot, pull request template
 docs/           Architecture, deployment, conventions, content guide, ADRs, plan
-public/         Files served as-is: _headers, _redirects, favicon, robots.txt
-scripts/        validate-content.ts (before build), audit-dist.ts (after build)
+public/         Files served as-is: _headers, _redirects, favicon, robots.txt, og/ social cards
+scripts/        validate-content.ts (before build), audit-dist.ts (after build), og/ card templates
 src/
-  components/   Header, Footer, LanguageSwitch, Section, SectionLabel, Prose
+  components/   Seo, Header, Footer, LanguageSwitch, Section, SectionLabel, Prose
+  content/      Pages, projects and notes (Markdown/YAML); see the content guide
   i18n/         Locale config, interface strings, pure path and date helpers
-  integrations/ Build hooks (localized 404 pages, style guide route)
+  integrations/ Build hooks (localized 404 pages, style guide route, sitemap)
   layouts/      Document shell (metadata, skip link, header, footer) and page layouts
-  lib/          Site constants, navigation, build info, colour helpers
+  lib/          Pure helpers: site constants, content schemas, JSON-LD, sitemap, colours
   pages/        Thin route files: one per page and language (pages/vi/ for Vietnamese)
   styleguide/   The style guide page (dev and preview builds only)
   styles/       Design tokens, fonts, base and prose styles
   views/        Page bodies shared by both languages
-tests/          Unit tests for the pure helpers
+tests/          Unit tests for the pure helpers and scripts
 ```
 
 ## Documentation
@@ -84,7 +85,7 @@ run `npx astro telemetry disable`.
 ## License
 
 The code is released under the [MIT License](LICENSE). The site's written content and images
-(including everything under `src/content/` and `public/og/` once they exist) are © Tan Pham,
+(including everything under `src/content/` and `public/og/`) are © Tan Pham,
 all rights reserved, and are not covered by the MIT License.
 
 The fonts Newsreader and Be Vietnam Pro are installed from npm (Fontsource) and served with the
