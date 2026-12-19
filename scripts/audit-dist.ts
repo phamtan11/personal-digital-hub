@@ -8,13 +8,17 @@
  * regular expressions are reliable enough and keep the toolchain dependency-free.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { locales } from '../src/i18n/config.ts';
 import { parsePath } from '../src/i18n/utils.ts';
 import { siteUrl } from '../src/lib/site.ts';
 
 const distDir = process.argv[2] ?? 'dist';
 const problems: string[] = [];
+
+/** Performance budget from docs/plan-v1.md §5: all CSS together, gzip-compressed. */
+const cssBudgetBytes = 20 * 1024;
 
 function report(page: string, message: string): void {
   problems.push(`${page}: ${message}`);
@@ -60,6 +64,30 @@ for (const file of files.filter((candidate) => /\.(?:m?js|cjs)$/.test(candidate)
 }
 if (htmlFiles.length === 0) report(distDir, 'no HTML pages found');
 
+// The style guide is built only for `astro dev` and preview deployments.
+if (existsSync(join(distDir, 'styleguide')))
+  report('/styleguide/', 'the style guide must not be part of a production build');
+
+// Stylesheets: size budget, and every url() they reference exists
+const cssFiles = files.filter((file) => file.endsWith('.css'));
+const cssText = new Map(cssFiles.map((file) => [file, readFileSync(file, 'utf8')]));
+const cssGzipBytes = cssFiles.reduce(
+  (total, file) => total + gzipSync(readFileSync(file)).length,
+  0,
+);
+if (cssGzipBytes > cssBudgetBytes) {
+  report('CSS', `${(cssGzipBytes / 1024).toFixed(1)} KB gzip exceeds the 20 KB budget`);
+}
+for (const [file, css] of cssText) {
+  for (const [, reference] of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+    if (!reference || /^(?:data:|https?:|#)/.test(reference)) continue;
+    const path = reference.split(/[?#]/)[0] ?? '';
+    const target = path.startsWith('/') ? join(distDir, path) : join(dirname(file), path);
+    if (!existsSync(target)) report(relative(distDir, file), `url(${reference}) does not exist`);
+  }
+}
+const allCss = [...cssText.values()].join('\n');
+
 /** hreflang → absolute URL, per page URL, for the reciprocity check below. */
 const alternatesByPage = new Map<string, Map<string, string>>();
 
@@ -103,6 +131,15 @@ for (const file of htmlFiles) {
   }
 
   const links = tags(html, 'link');
+
+  // A preloaded font must be one the stylesheet uses, or the browser downloads it twice.
+  for (const preload of links.filter((link) => link.rel === 'preload')) {
+    if (preload.as === 'font' && !('crossorigin' in preload))
+      report(page, `font preload ${preload.href ?? ''} lacks crossorigin`);
+    if (preload.as === 'font' && preload.href && !allCss.includes(preload.href))
+      report(page, `preloaded font ${preload.href} is not used by any stylesheet`);
+  }
+
   if (isNotFound) {
     const robots = tags(html, 'meta').find((meta) => meta.name === 'robots')?.content ?? '';
     if (!robots.includes('noindex')) report(page, 'not-found page must be marked noindex');
@@ -158,4 +195,7 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`  ✗ ${problem}`);
   process.exit(1);
 }
-console.log(`audit-dist: ${htmlFiles.length} page(s) checked, no problems.`);
+console.log(
+  `audit-dist: ${htmlFiles.length} page(s) checked, no problems. ` +
+    `CSS ${(cssGzipBytes / 1024).toFixed(1)} KB gzip of ${cssBudgetBytes / 1024} KB budget.`,
+);
