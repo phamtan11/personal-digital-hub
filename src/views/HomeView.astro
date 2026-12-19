@@ -1,5 +1,5 @@
 ---
-/** M1 placeholder home page. Phase 4 replaces it with the full home page from src/content/home/. */
+/** Placeholder home page. Phase 4 replaces it with the full home page from src/content/home/. */
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -13,13 +13,19 @@ const strings = t(locale);
 ---
 
 <BaseLayout locale={locale} title={strings['home.title']} description={strings['home.description']}>
-  <section class="max-w-3xl py-20 sm:py-32">
-    <h1 class="font-serif text-5xl leading-tight text-balance sm:text-7xl">
-      {strings['site.name']}
-    </h1>
-    <p class="mt-6 text-lg sm:text-xl">{strings['site.positioning']}</p>
-    <p class="mt-4 max-w-[60ch] text-muted">{strings['site.role']}</p>
-    <p class="mt-16 border-t border-rule pt-6 font-mono text-sm text-muted">
+  <section class="py-20 sm:py-28 lg:py-36">
+    <h1 class="text-display">{strings['site.name']}</h1>
+    <p class="mt-8 text-lead">
+      {/* Keep each part on one line; a narrow screen breaks only after the separator. */}
+      {strings['site.positioning'].split(' · ').map((part, index) => (
+        <>
+          {index > 0 && '\u00a0· '}
+          <span class="whitespace-nowrap">{part}</span>
+        </>
+      ))}
+    </p>
+    <p class="mt-3 max-w-prose text-muted">{strings['site.role']}</p>
+    <p class="mt-16 max-w-prose border-t border-rule pt-6 font-mono text-meta text-muted">
       {strings['home.inProgress']}
     </p>
   </section>

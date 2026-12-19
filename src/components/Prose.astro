@@ -1,0 +1,12 @@
+---
+/** Wraps rendered Markdown in the long-form typography from src/styles/prose.css. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['prose', className]}>
+  <slot />
+</div>

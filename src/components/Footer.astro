@@ -1,0 +1,48 @@
+---
+/** Site footer: ownership line and a colophon with the last update date, commit and source link. */
+import type { Locale } from '../i18n/config.ts';
+import { formatDate, isoDate } from '../i18n/format.ts';
+import { t } from '../i18n/ui.ts';
+import { buildInfo } from '../lib/build-info.ts';
+import { repositoryUrl } from '../lib/site.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const strings = t(locale);
+const { updatedAt, commit, shortCommit } = buildInfo;
+---
+
+<footer class="mt-24 border-t border-rule">
+  <div class="site-container flex flex-col gap-3 py-10 text-small text-muted md:flex-row md:items-baseline md:justify-between">
+    <p>
+      © {updatedAt.getFullYear()} {strings['site.name']}. {strings['footer.viewsOwn']}
+    </p>
+    <p class="label-meta">
+      {/* Spaces are explicit: Astro 7 drops whitespace that spans a line break (JSX rules).
+          The no-break space keeps each "·" at the end of a line, never at the start. */}
+      {strings['footer.updated']}{' '}
+      <time datetime={isoDate(updatedAt)} class="whitespace-nowrap">
+        {formatDate(updatedAt, locale)}
+      </time>
+      {commit && shortCommit && (
+        <>
+          {'\u00a0· '}
+          <a
+            href={`${repositoryUrl}/commit/${commit}`}
+            aria-label={`${strings['footer.commit']} ${shortCommit}`}
+            class="py-1.5 normal-case"
+          >
+            {shortCommit}
+          </a>
+        </>
+      )}
+      {'\u00a0· '}
+      <a href={repositoryUrl} class="py-1.5">
+        {strings['footer.source']}
+      </a>
+    </p>
+  </div>
+</footer>

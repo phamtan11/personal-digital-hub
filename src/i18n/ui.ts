@@ -16,7 +16,18 @@ const en = {
   'home.inProgress': 'This site is being built. Projects, notes and more will appear here soon.',
   'nav.skipToContent': 'Skip to content',
   'nav.homeLink': 'TANPK, home',
+  'nav.primary': 'Main',
   'nav.language': 'Language',
+  'nav.about': 'About',
+  'nav.projects': 'Projects',
+  'nav.notes': 'Notes',
+  'nav.now': 'Now',
+  'nav.contact': 'Contact',
+  'footer.viewsOwn': 'Views are my own.',
+  'footer.updated': 'Updated',
+  'footer.commit': 'Commit',
+  'footer.source': 'Source',
+  'notFound.eyebrow': 'Error 404',
   'notFound.title': 'Page not found',
   'notFound.metaTitle': 'Page not found — Tan Pham',
   'notFound.description': 'The page you are looking for does not exist.',
@@ -38,7 +49,18 @@ const vi: Record<UiKey, string> = {
     'Trang web đang được xây dựng. Các dự án, ghi chép và nhiều nội dung khác sẽ sớm có tại đây.',
   'nav.skipToContent': 'Chuyển đến nội dung chính',
   'nav.homeLink': 'TANPK, trang chủ',
+  'nav.primary': 'Điều hướng chính',
   'nav.language': 'Ngôn ngữ',
+  'nav.about': 'Giới thiệu',
+  'nav.projects': 'Dự án',
+  'nav.notes': 'Ghi chép',
+  'nav.now': 'Hiện tại',
+  'nav.contact': 'Liên hệ',
+  'footer.viewsOwn': 'Quan điểm là của riêng tôi.',
+  'footer.updated': 'Cập nhật',
+  'footer.commit': 'Commit',
+  'footer.source': 'Mã nguồn',
+  'notFound.eyebrow': 'Lỗi 404',
   'notFound.title': 'Không tìm thấy trang',
   'notFound.metaTitle': 'Không tìm thấy trang — Tân Phạm',
   'notFound.description': 'Trang bạn tìm không tồn tại.',
@@ -47,6 +69,8 @@ const vi: Record<UiKey, string> = {
 };
 
 export const ui: Record<Locale, Record<UiKey, string>> = { en, vi };
+
+export type { UiKey };
 
 /** Returns the interface strings for a locale. */
 export function t(locale: Locale): Record<UiKey, string> {
