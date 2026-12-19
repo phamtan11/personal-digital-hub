@@ -1,0 +1,311 @@
+---
+/**
+ * Living style guide: every token, type style and component in use, both themes side by
+ * side, and the accent candidates. Built only in dev and Cloudflare preview deployments
+ * (src/integrations/styleguide.ts). Internal tool, so its copy is English-only.
+ */
+import Header from '../components/Header.astro';
+import Prose from '../components/Prose.astro';
+import Section from '../components/Section.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contrastRatio, readAccentCandidates, readThemeColors } from '../lib/color.ts';
+import globalCss from '../styles/global.css?raw';
+
+const colors = readThemeColors(globalCss);
+const candidates = readAccentCandidates(globalCss);
+const themes = ['light', 'dark'] as const;
+
+function ratio(foreground: string, background: string): string {
+  return `${contrastRatio(foreground, background).toFixed(1)}:1`;
+}
+
+// Class names are written out in full so Tailwind can find them.
+const swatches = [
+  { name: 'paper', className: 'bg-paper', use: 'Page background' },
+  { name: 'paper-raised', className: 'bg-paper-raised', use: 'Code blocks, quiet panels' },
+  { name: 'ink', className: 'bg-ink', use: 'Text' },
+  { name: 'muted', className: 'bg-muted', use: 'Secondary text, metadata' },
+  { name: 'rule', className: 'bg-rule', use: 'Hairlines and borders' },
+  { name: 'accent', className: 'bg-accent', use: 'Links, focus, small marks' },
+];
+
+/** Colours used for text, so their contrast against the page matters. */
+const textColors = new Set(['ink', 'muted', 'accent']);
+
+const candidateClasses: Record<string, string> = {
+  cinnabar: 'accent-cinnabar',
+  'ink-blue': 'accent-ink-blue',
+};
+const themeClasses = { light: 'theme-light', dark: 'theme-dark' } as const;
+
+const typeScale = [
+  { name: 'display', className: 'text-display', en: 'Tan Pham', vi: 'Tân Phạm' },
+  {
+    name: 'h1',
+    className: 'text-h1',
+    en: 'Building meaningful things',
+    vi: 'Xây dựng những điều có ý nghĩa',
+  },
+  {
+    name: 'h2',
+    className: 'text-h2',
+    en: 'Lakehouse architecture in practice',
+    vi: 'Kiến trúc lakehouse trong thực tế',
+  },
+  {
+    name: 'h3',
+    className: 'text-h3',
+    en: 'What I learned from small experiments',
+    vi: 'Những điều tôi học được từ các thử nghiệm nhỏ',
+  },
+];
+
+const glyphs =
+  'ắ ằ ẳ ẵ ặ ấ ầ ẩ ẫ ậ ế ề ể ễ ệ ố ồ ổ ỗ ộ ớ ờ ở ỡ ợ ứ ừ ử ữ ự Đ đ Ơ ơ Ư ư · Ắ Ặ Ấ Ậ Ế Ệ Ố Ộ Ớ Ợ Ứ Ự';
+const glyphSpecimens = [
+  { id: 'serif-400', className: 'font-serif font-normal', label: 'Newsreader 400' },
+  { id: 'serif-600', className: 'font-serif font-semibold', label: 'Newsreader 600' },
+  { id: 'sans-400', className: 'font-sans font-normal', label: 'Be Vietnam Pro 400' },
+  {
+    id: 'sans-400-italic',
+    className: 'font-sans font-normal italic',
+    label: 'Be Vietnam Pro 400 italic',
+  },
+  { id: 'sans-600', className: 'font-sans font-semibold', label: 'Be Vietnam Pro 600' },
+];
+---
+
+<BaseLayout
+  locale="en"
+  title="Style guide — TANPK"
+  description="Design tokens, typography and components of tanpk.id.vn."
+  indexable={false}
+>
+  <header class="pt-14 pb-10 sm:pt-20 md:pb-14">
+    <p class="label-meta text-muted">Internal · dev and preview builds only</p>
+    <h1 class="mt-4 text-h1">Style guide</h1>
+    <p class="mt-6 max-w-prose text-lead text-muted">
+      Every token and component of the site, in both themes. Toggle your system appearance to see
+      the whole page switch; the panels below show both themes at once.
+    </p>
+  </header>
+
+  <Section id="colour" number="01" label="Colour">
+    <div class="grid gap-6 md:grid-cols-2">
+      {themes.map((theme) => (
+        <div class={`${themeClasses[theme]} rounded-sm border border-rule bg-paper p-5 text-ink`}>
+          <p class="label-meta text-muted">{theme} theme</p>
+          <ul class="mt-4 grid gap-4">
+            {swatches.map((swatch) => {
+              const value = colors[swatch.name]?.[theme] ?? '';
+              const paper = colors.paper?.[theme] ?? '';
+              return (
+                <li class="grid grid-cols-[3rem_1fr] items-center gap-4">
+                  <span class={`size-12 rounded-sm border border-rule ${swatch.className}`} />
+                  <span>
+                    <span class="font-mono text-meta">--color-{swatch.name}</span>
+                    <span class="block text-small text-muted">
+                      {value} · {swatch.use}
+                      {textColors.has(swatch.name) && <> · {ratio(value, paper)} on paper</>}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section id="accent" number="02" label="Accent candidates">
+    <p class="max-w-prose">
+      One accent, used sparingly: link underlines, the focus ring, the current page in the
+      navigation, section numbers and the mark in the wordmark. Pick one; the other is removed.
+    </p>
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      {Object.entries(candidates).map(([name, accent]) => (
+        <div>
+          <h3 class="text-h3 capitalize">{name.replace('-', ' ')}</h3>
+          <p class="mt-1 font-mono text-meta text-muted">
+            {accent.light} / {accent.dark} · {ratio(accent.light, colors.paper?.light ?? '')} light
+            · {ratio(accent.dark, colors.paper?.dark ?? '')} dark
+          </p>
+          <div class="mt-4 grid gap-4">
+            {themes.map((theme) => (
+              <div
+                class={`${candidateClasses[name]} ${themeClasses[theme]} rounded-sm border border-rule bg-paper p-5 text-ink`}
+              >
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3">
+                  <span class="inline-flex items-center gap-2.5 font-mono text-meta font-semibold tracking-[0.24em]">
+                    <span aria-hidden="true" class="size-2 bg-accent" />
+                    TANPK
+                  </span>
+                  <span class="flex gap-5 text-small">
+                    <span>About</span>
+                    <span class="underline decoration-accent decoration-2 underline-offset-[0.22em]">
+                      Projects
+                    </span>
+                    <span>Notes</span>
+                  </span>
+                </div>
+                <SectionLabel as="p" number="01" class="mt-5">
+                  Focus
+                </SectionLabel>
+                <p class="mt-3">
+                  Lakehouse platforms that people can trust, and{' '}
+                  <a href="#accent">a link in running text</a>.
+                </p>
+                <div class="prose mt-4">
+                  <blockquote>
+                    <p>Engineering quality over unnecessary complexity.</p>
+                  </blockquote>
+                </div>
+                <p class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
+                  <span class="rounded-xs outline-2 outline-offset-3 outline-accent">
+                    Focus ring
+                  </span>
+                  <span class="bg-accent/20 px-1">Selected text</span>
+                  <span class="label-meta text-accent">Exploring</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section id="typography" number="03" label="Typography">
+    <ul class="grid gap-10">
+      {typeScale.map((style) => (
+        <li class="grid gap-2">
+          <span class="font-mono text-meta text-muted">
+            {style.name} · serif · {style.className}
+          </span>
+          <span class={`font-serif ${style.className}`}>{style.en}</span>
+          <span lang="vi" class={`font-serif ${style.className}`}>
+            {style.vi}
+          </span>
+        </li>
+      ))}
+      <li class="grid gap-2">
+        <span class="font-mono text-meta text-muted">lead · sans · text-lead</span>
+        <p class="max-w-prose text-lead">
+          Building meaningful things through engineering, continuous learning and thoughtful
+          leadership.
+        </p>
+        <p lang="vi" class="max-w-prose text-lead">
+          Xây dựng những điều có ý nghĩa thông qua kỹ thuật, học hỏi liên tục và lãnh đạo chu đáo.
+        </p>
+      </li>
+      <li class="grid gap-2">
+        <span class="font-mono text-meta text-muted">body · sans · text-body</span>
+        <p class="max-w-prose">
+          Practical execution over theoretical discussions. Engineering quality over unnecessary
+          complexity. Long-term thinking over short-term visibility.
+        </p>
+        <p lang="vi" class="max-w-prose">
+          Thực thi thực tế hơn là thảo luận lý thuyết. Chất lượng kỹ thuật hơn là sự phức tạp không
+          cần thiết. Tư duy dài hạn hơn là sự nổi bật ngắn hạn.
+        </p>
+      </li>
+      <li class="grid gap-2">
+        <span class="font-mono text-meta text-muted">small · sans · text-small</span>
+        <p class="text-small text-muted">Updated 20 Dec 2026 · Cập nhật 20 thg 12, 2026</p>
+      </li>
+      <li class="grid gap-2">
+        <span class="font-mono text-meta text-muted">meta · mono · label-meta</span>
+        <p class="label-meta">Status · In progress · Trạng thái · Đang thực hiện</p>
+      </li>
+    </ul>
+
+    <h3 class="mt-14 text-h3">Vietnamese glyph test</h3>
+    <p class="mt-2 max-w-prose text-small text-muted">
+      Every character must render in the web font itself, with no fallback glyphs and no collisions
+      between stacked marks.
+    </p>
+    <ul class="mt-6 grid gap-5">
+      {glyphSpecimens.map((specimen) => (
+        <li class="grid gap-1">
+          <span class="font-mono text-meta text-muted">{specimen.label}</span>
+          <span lang="vi" data-glyph-test={specimen.id} class={`text-h3 ${specimen.className}`}>
+            {glyphs}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="prose" number="04" label="Prose">
+    <Prose>
+      <h2>A note on data platforms</h2>
+      <p>
+        Long-form text uses the sans for reading and the serif for structure. Links look like{' '}
+        <a href="#prose">this</a>, with <strong>strong emphasis</strong>, <em>emphasis</em> and{' '}
+        <code>inline_code()</code> available when needed.
+      </p>
+      <ul>
+        <li>Lakehouse architecture with Delta Lake</li>
+        <li>Data quality checks close to the source</li>
+        <li>Small, reversible changes</li>
+      </ul>
+      <ol>
+        <li>Define the problem</li>
+        <li>Build the smallest useful version</li>
+        <li>Measure, then decide</li>
+      </ol>
+      <blockquote>
+        <p>Technology should solve meaningful problems.</p>
+      </blockquote>
+      <pre tabindex="0"><code>{`SELECT account_id, SUM(amount) AS balance
+FROM transactions
+GROUP BY account_id;`}</code></pre>
+      <h3>Comparison</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Cost</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Static site</td>
+            <td>Free</td>
+            <td>No server to maintain</td>
+          </tr>
+          <tr>
+            <td>Server-rendered</td>
+            <td>Low</td>
+            <td>Needs runtime code</td>
+          </tr>
+        </tbody>
+      </table>
+      <hr />
+      <h3 lang="vi">Ghi chép bằng tiếng Việt</h3>
+      <p lang="vi">
+        Văn bản dài bằng tiếng Việt cần khoảng cách dòng rộng hơn một chút để các dấu thanh không
+        chạm nhau. Kỹ sư dữ liệu, kiến trúc lakehouse và học hỏi liên tục.
+      </p>
+    </Prose>
+  </Section>
+
+  <Section id="components" number="05" label="Components">
+    <p class="max-w-prose">
+      Header with every navigation item shown (on the live site, items appear only once their page
+      exists). Narrow the window to see it wrap. Each section of this page uses the Section
+      component, with its label in the left margin on wide screens.
+    </p>
+    <div class="mt-8 grid gap-6">
+      <div class="overflow-hidden rounded-sm border border-rule">
+        <Header locale="en" switchPath="/" specimen={{ currentPath: '/projects/' }} />
+      </div>
+      <div lang="vi" class="overflow-hidden rounded-sm border border-rule">
+        <Header locale="vi" switchPath="/" specimen={{ currentPath: '/notes/' }} />
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

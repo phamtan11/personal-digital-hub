@@ -11,4 +11,14 @@ export default defineConfig([
   astro.configs.recommended,
   // Accessibility rules for .astro templates (eslint-plugin-jsx-a11y-x, ESLint 10 compatible).
   astro.configs['jsx-a11y-strict'],
+  {
+    rules: {
+      // Code blocks scroll horizontally, and keyboard users can only scroll what they can
+      // focus (WCAG 2.1.1), so <pre tabindex="0"> is allowed, as Astro's highlighter emits.
+      'astro/jsx-a11y/no-noninteractive-tabindex': [
+        'error',
+        { tags: ['pre'], roles: ['tabpanel'], allowExpressionValues: true },
+      ],
+    },
+  },
 ]);
