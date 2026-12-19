@@ -2,6 +2,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { localizedNotFound } from './src/integrations/localized-not-found.ts';
+import { sitemap } from './src/integrations/sitemap.ts';
 import { styleguide } from './src/integrations/styleguide.ts';
 import { siteUrl } from './src/lib/site.ts';
 
@@ -24,7 +25,7 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  integrations: [localizedNotFound(), styleguide()],
+  integrations: [localizedNotFound(), styleguide(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },
