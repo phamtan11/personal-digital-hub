@@ -1,6 +1,6 @@
 # ADR 0003: Host on Cloudflare Pages
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0006](0006-workers-static-assets.md)
 - **Date:** 2026-12-19
 
 ## Context
