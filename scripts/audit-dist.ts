@@ -2,7 +2,7 @@
  * Audits the built site against the project's quality bar (docs/architecture.md, "Quality gates").
  * Exits with code 1 and lists every problem found.
  *
- * Usage: node scripts/audit-dist.ts [distDir]   (default: dist)
+ * Usage: node scripts/audit-dist.ts [distDir] [contentDir]   (defaults: dist, src/content)
  *
  * Uses Node built-ins only. The input is this project's own build output, so targeted
  * regular expressions are reliable enough and keep the toolchain dependency-free.
@@ -11,11 +11,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { locales } from '../src/i18n/config.ts';
-import { parsePath } from '../src/i18n/utils.ts';
+import { localizePath, parsePath } from '../src/i18n/utils.ts';
+import { jsonLdBlocks, metaContent, tags } from '../src/lib/html.ts';
 import { siteUrl } from '../src/lib/site.ts';
 
 const distDir = process.argv[2] ?? 'dist';
+const contentDir = process.argv[3] ?? 'src/content';
 const problems: string[] = [];
+
+/** Structured-data keys that would disclose an employer (docs/content-guide.md). */
+const forbiddenJsonLdKeys = ['worksFor', 'affiliation', 'alumniOf'];
 
 /** Performance budget from docs/plan-v1.md §5: all CSS together, gzip-compressed. */
 const cssBudgetBytes = 20 * 1024;
@@ -28,20 +33,6 @@ function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     return statSync(path).isDirectory() ? listFiles(path) : [path];
-  });
-}
-
-type Attributes = Record<string, string>;
-
-/** Returns the attributes of every <tagName ...> start tag in the document. */
-function tags(html: string, tagName: string): Attributes[] {
-  const startTags = html.match(new RegExp(`<${tagName}\\b[^>]*>`, 'gi')) ?? [];
-  return startTags.map((tag) => {
-    const attributes: Attributes = {};
-    for (const [, name, value] of tag.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) {
-      if (name && name.toLowerCase() !== tagName) attributes[name.toLowerCase()] = value ?? '';
-    }
-    return attributes;
   });
 }
 
@@ -88,6 +79,23 @@ for (const [file, css] of cssText) {
 }
 const allCss = [...cssText.values()].join('\n');
 
+// Draft notes must never be published (docs/content-guide.md, "Drafts").
+const notesDir = join(contentDir, 'notes');
+const draftPaths = locales.flatMap((locale) => {
+  const dir = join(notesDir, locale);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.md'))
+    .filter((name) => /^draft:\s*true\s*$/m.test(readFileSync(join(dir, name), 'utf8')))
+    .map((name) => localizePath(`/notes/${name.replace(/\.md$/, '')}/`, locale));
+});
+for (const path of draftPaths) {
+  if (fileForPath(path)) report(path, 'draft note is in the build');
+}
+
+/** Canonical URLs of every indexable page, compared with the sitemap below. */
+const indexablePages = new Set<string>();
+
 /** hreflang → absolute URL, per page URL, for the reciprocity check below. */
 const alternatesByPage = new Map<string, Map<string, string>>();
 
@@ -106,10 +114,24 @@ for (const file of htmlFiles) {
   // Title, description, heading
   const titles = [...html.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1]?.trim());
   if (titles.length !== 1 || !titles[0]) report(page, 'needs exactly one non-empty <title>');
-  const description = tags(html, 'meta').find((meta) => meta.name === 'description')?.content;
+  const description = metaContent(html, 'description');
   if (!description?.trim()) report(page, 'missing <meta name="description">');
   const h1Count = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1Count !== 1) report(page, `has ${h1Count} <h1> elements, expected 1`);
+
+  // Structured data must be valid JSON-LD and must never name an employer
+  for (const block of jsonLdBlocks(html)) {
+    try {
+      const data: unknown = JSON.parse(block);
+      if ((data as Record<string, unknown>)['@context'] !== 'https://schema.org')
+        report(page, 'JSON-LD lacks "@context": "https://schema.org"');
+    } catch {
+      report(page, 'JSON-LD is not valid JSON');
+    }
+    for (const key of forbiddenJsonLdKeys) {
+      if (block.includes(`"${key}"`)) report(page, `JSON-LD must not contain "${key}"`);
+    }
+  }
 
   // No JavaScript, no inline styles (the CSP in public/_headers depends on this)
   for (const script of tags(html, 'script')) {
@@ -141,7 +163,7 @@ for (const file of htmlFiles) {
   }
 
   if (isNotFound) {
-    const robots = tags(html, 'meta').find((meta) => meta.name === 'robots')?.content ?? '';
+    const robots = metaContent(html, 'robots') ?? '';
     if (!robots.includes('noindex')) report(page, 'not-found page must be marked noindex');
     if (links.some((link) => link.rel === 'canonical'))
       report(page, 'not-found page has a canonical URL');
@@ -158,21 +180,45 @@ for (const file of htmlFiles) {
     );
   }
 
-  // hreflang alternates: every locale plus x-default, each pointing at a built page
+  // hreflang alternates: the page itself and x-default, plus every language in which the
+  // same page exists, each pointing at a built page
   const alternates = new Map<string, string>();
   for (const link of links.filter(
     (candidate) => candidate.rel === 'alternate' && candidate.hreflang,
   )) {
     alternates.set(link.hreflang ?? '', link.href ?? '');
   }
-  for (const hreflang of [...locales, 'x-default']) {
-    const href = alternates.get(hreflang);
-    if (!href) report(page, `missing hreflang="${hreflang}" alternate`);
-    else if (!href.startsWith(`${siteUrl}/`))
+  const { locale: pageLocale, path: neutralPath } = parsePath(urlPath);
+  if (alternates.get(pageLocale) !== expectedCanonical)
+    report(page, `missing hreflang="${pageLocale}" alternate pointing at itself`);
+  if (!alternates.has('x-default')) report(page, 'missing hreflang="x-default" alternate');
+  for (const locale of locales.filter((other) => other !== pageLocale)) {
+    const exists = fileForPath(localizePath(neutralPath, locale)) !== undefined;
+    if (exists && !alternates.has(locale))
+      report(page, `missing hreflang="${locale}": the page exists in that language`);
+  }
+  for (const [hreflang, href] of alternates) {
+    if (!href.startsWith(`${siteUrl}/`))
       report(page, `hreflang="${hreflang}" is not absolute on ${siteUrl}`);
     else if (!fileForPath(new URL(href).pathname))
       report(page, `hreflang="${hreflang}" points at a missing page ${href}`);
   }
+
+  // Sharing metadata (Open Graph)
+  const ogUrl = metaContent(html, 'og:url');
+  if (ogUrl !== expectedCanonical) report(page, 'og:url must equal the canonical URL');
+  for (const key of ['og:title', 'og:description', 'og:image:alt', 'twitter:card']) {
+    if (!metaContent(html, key)?.trim()) report(page, `missing ${key}`);
+  }
+  if (!['website', 'article'].includes(metaContent(html, 'og:type') ?? ''))
+    report(page, 'og:type must be "website" or "article"');
+  const ogImage = metaContent(html, 'og:image') ?? '';
+  if (!ogImage.startsWith(`${siteUrl}/`))
+    report(page, `og:image must be an absolute URL on ${siteUrl}`);
+  else if (!fileForPath(new URL(ogImage).pathname))
+    report(page, `og:image points at a missing file ${ogImage}`);
+  indexablePages.add(expectedCanonical);
+
   alternatesByPage.set(expectedCanonical, alternates);
 }
 
@@ -187,6 +233,24 @@ for (const [pageUrl, alternates] of alternatesByPage) {
         `hreflang="${hreflang}" target ${targetUrl} does not link back`,
       );
     }
+  }
+}
+
+// The sitemap lists exactly the indexable pages.
+const sitemapFile = join(distDir, 'sitemap.xml');
+if (!existsSync(sitemapFile)) report('/sitemap.xml', 'missing');
+else {
+  const listed = new Set(
+    [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (match) => match[1] ?? '',
+    ),
+  );
+  for (const url of indexablePages) {
+    if (!listed.has(url)) report('/sitemap.xml', `does not list ${url}`);
+  }
+  for (const url of listed) {
+    if (!indexablePages.has(url))
+      report('/sitemap.xml', `lists ${url}, which is not an indexable page`);
   }
 }
 

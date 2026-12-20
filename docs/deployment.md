@@ -61,7 +61,7 @@ Launch only when the release gate in [plan-v1.md](plan-v1.md) is green.
 1. Delete the `X-Robots-Tag: noindex` line from the `/*` block in `public/_headers`. Keep the
    `*.pages.dev` rules.
 2. Merge, then confirm with `curl -sI https://tanpk.id.vn/` that `X-Robots-Tag` is gone.
-3. Submit `https://tanpk.id.vn/sitemap-index.xml` to Google Search Console and Bing Webmaster Tools.
+3. Submit `https://tanpk.id.vn/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 4. **HSTS ramp:** after about two stable weeks, raise `Strict-Transport-Security` to
    `max-age=15552000` (6 months). Do not add `includeSubDomains` or `preload` in V1: both are
    hard to undo and would bind every future subdomain.

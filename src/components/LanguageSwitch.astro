@@ -1,35 +1,47 @@
 ---
 /**
- * Links to the same page in every other language, labelled with that language's own name.
- * `path` is locale-neutral; for pages without an equivalent (404, style guide) pass "/".
+ * Links to this page in every other language, labelled with that language's own name.
+ * Where a translation is missing, the link goes to that language's section index instead
+ * (docs/adr/0002-i18n-url-scheme.md), and says so to assistive technology.
  */
-import { localeNames, locales } from '../i18n/config.ts';
 import type { Locale } from '../i18n/config.ts';
+import { localeNames, locales } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
-import { localizePath } from '../i18n/utils.ts';
+import { switchTarget } from '../i18n/utils.ts';
 
-interface Props {
-  locale: Locale;
+export interface Translation {
+  /** Locale-neutral path of the current page, e.g. "/notes/my-note/". */
   path: string;
+  /** Languages the current page exists in. */
+  available: readonly Locale[];
+  /** Locale-neutral section index used where a translation is missing, e.g. "/notes/". */
+  fallbackPath: string;
+}
+
+interface Props extends Translation {
+  locale: Locale;
   /** Appended to the landmark label, so example copies in the style guide stay distinguishable. */
   labelSuffix?: string;
 }
 
-const { locale, path, labelSuffix = '' } = Astro.props;
-const targets = locales.filter((candidate) => candidate !== locale);
+const { locale, path, available, fallbackPath, labelSuffix = '' } = Astro.props;
+const links = locales
+  .filter((target) => target !== locale)
+  .map((target) => ({ target, ...switchTarget(path, target, available, fallbackPath) }));
 ---
 
 <nav aria-label={`${t(locale)['nav.language']}${labelSuffix}`}>
   <ul class="flex gap-4">
-    {targets.map((target) => (
+    {links.map(({ target, href, translated }) => (
       <li>
         <a
-          href={localizePath(path, target)}
+          href={href}
           lang={target}
           hreflang={target}
           class="inline-flex min-h-11 items-center text-small no-underline hover:underline"
         >
           {localeNames[target]}
+          {!translated && <span class="sr-only">{` (${t(target)['translation.missing']})`}</span>}
         </a>
       </li>
     ))}

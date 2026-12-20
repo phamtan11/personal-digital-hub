@@ -6,7 +6,8 @@
   Prettier.
 - **TypeScript** uses the strictest settings, plus `erasableSyntaxOnly`: no `enum`, `namespace`
   or parameter properties, so `.ts` files run directly under Node's type stripping.
-- **Pure modules** (`src/i18n/`, `src/lib/`) import nothing from Astro and use explicit `.ts`
+- **Pure modules** (`src/i18n/`, `src/lib/`) import nothing from the Astro runtime (the schema
+  library `astro/zod` is fine) and use explicit `.ts`
   extensions in relative imports. That keeps them testable with `node --test` and importable
   from `scripts/`.
 - **Pages are thin.** A file in `src/pages/` (or `src/pages/vi/`) only renders a view with a

@@ -10,16 +10,17 @@ import { localizePath, parsePath } from '../i18n/utils.ts';
 import { navItems, navState } from '../lib/navigation.ts';
 import { wordmark } from '../lib/site.ts';
 import LanguageSwitch from './LanguageSwitch.astro';
+import type { Translation } from './LanguageSwitch.astro';
 
 interface Props {
   locale: Locale;
-  /** Locale-neutral path the language switcher links to. */
-  switchPath: string;
+  /** What the language switcher links to (see LanguageSwitch). */
+  translation: Translation;
   /** Style guide only: show every nav item and treat `currentPath` as the current page. */
   specimen?: { currentPath: string };
 }
 
-const { locale, switchPath, specimen } = Astro.props;
+const { locale, translation, specimen } = Astro.props;
 const strings = t(locale);
 const currentPath = specimen?.currentPath ?? parsePath(Astro.url.pathname).path;
 const items = navItems.filter((item) => specimen !== undefined || item.ready);
@@ -62,6 +63,6 @@ const labelSuffix = specimen ? ' (example)' : '';
         </ul>
       </nav>
     )}
-    <LanguageSwitch locale={locale} path={switchPath} labelSuffix={labelSuffix} />
+    <LanguageSwitch locale={locale} {...translation} labelSuffix={labelSuffix} />
   </div>
 </header>

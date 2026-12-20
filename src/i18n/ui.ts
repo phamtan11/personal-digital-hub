@@ -33,6 +33,13 @@ const en = {
   'notFound.description': 'The page you are looking for does not exist.',
   'notFound.body': 'The page you are looking for does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',
+  'translation.missing': 'this page is not available in English yet',
+  'og.imageAlt': 'TANPK: Tan Pham, Engineering Manager · Data & AI Engineering',
+  'category.data-engineering': 'Data Engineering',
+  'category.ai-engineering': 'AI Engineering',
+  'category.architecture': 'Architecture',
+  'category.engineering-management': 'Engineering Management',
+  'category.learning': 'Learning and Personal Development',
 } as const;
 
 type UiKey = keyof typeof en;
@@ -66,6 +73,13 @@ const vi: Record<UiKey, string> = {
   'notFound.description': 'Trang bạn tìm không tồn tại.',
   'notFound.body': 'Trang bạn đang tìm không tồn tại hoặc đã được chuyển đi.',
   'notFound.backHome': 'Quay về trang chủ',
+  'translation.missing': 'trang này chưa có bản tiếng Việt',
+  'og.imageAlt': 'TANPK: Tân Phạm, Engineering Manager · Data & AI Engineering',
+  'category.data-engineering': 'Data Engineering',
+  'category.ai-engineering': 'AI Engineering',
+  'category.architecture': 'Kiến trúc',
+  'category.engineering-management': 'Quản lý kỹ thuật',
+  'category.learning': 'Học tập và phát triển bản thân',
 };
 
 export const ui: Record<Locale, Record<UiKey, string>> = { en, vi };

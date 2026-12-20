@@ -1,29 +1,49 @@
 /**
- * Enforces the bilingual content rules from docs/adr/0002-i18n-url-scheme.md before a build.
+ * Checks the shape of src/content before a build (docs/content-guide.md). Each file's
+ * fields are checked by the schemas during the build; this script checks what the
+ * schemas cannot see: which files exist, and where.
  *
- *   Errors (exit 1):   a core page, the home data or a project is missing a language.
- *   Warnings (exit 0): a note exists in one language only; the Now page is older than
- *                      90 days; the heading structure of a translated pair differs.
+ *   Errors (exit 1):
+ *     - a file or folder that is not part of the content model. Astro would silently skip
+ *       it, e.g. a misspelt "pages/en/abuot.md" or "notes/eng/x.md";
+ *     - a name that is not lowercase kebab-case (names become URLs);
+ *     - a core page, the home data or a project missing in one of the languages.
+ *   Warnings (exit 0):
+ *     - a note that exists in one language only;
+ *     - a Now page older than 90 days;
+ *     - translations whose heading structures differ.
  *
  * Usage: node scripts/validate-content.ts [contentDir]   (default: src/content)
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
-import { locales } from '../src/i18n/config.ts';
+import { join, relative } from 'node:path';
+import { isLocale, locales } from '../src/i18n/config.ts';
 
 const contentDir = process.argv[2] ?? 'src/content';
 const NOW_MAX_AGE_DAYS = 90;
+const corePages = ['about', 'now', 'contact'];
+const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const errors: string[] = [];
 const warnings: string[] = [];
 
-function markdownFiles(dir: string): string[] {
+/** Entries of a directory, without hidden files such as .DS_Store. */
+function entries(dir: string): string[] {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((name) => name.endsWith('.md'));
+  return readdirSync(dir)
+    .filter((name) => !name.startsWith('.'))
+    .sort();
 }
 
-function subdirectories(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory());
+function isDirectory(path: string): boolean {
+  return statSync(path).isDirectory();
+}
+
+function label(path: string): string {
+  return relative(contentDir, path).split('\\').join('/');
+}
+
+function unexpected(path: string, expected: string): void {
+  errors.push(`${label(path)}: not part of the content model (expected ${expected})`);
 }
 
 /** Heading levels outside code fences, e.g. "2,2,3": used to spot translations drifting apart. */
@@ -34,26 +54,19 @@ function headingOutline(file: string): string {
   return [...body.matchAll(/^(#{1,6})\s/gm)].map((match) => match[1]?.length ?? 0).join(',');
 }
 
-function compareOutlines(label: string, files: string[]): void {
-  const outlines = new Set(files.map(headingOutline));
-  if (outlines.size > 1) warnings.push(`${label}: heading structure differs between languages`);
+function compareOutlines(name: string, files: string[]): void {
+  if (new Set(files.map(headingOutline)).size > 1) {
+    warnings.push(`${name}: heading structure differs between languages`);
+  }
 }
 
-/** Files that must exist in every language under <dir>/<locale>/; returns the complete pairs. */
-function checkPairs(dir: string, missingIsError: boolean): string[][] {
-  const names = new Set(locales.flatMap((locale) => markdownFiles(join(dir, locale))));
-  const complete: string[][] = [];
-  for (const name of [...names].sort()) {
-    const missing = locales.filter((locale) => !existsSync(join(dir, locale, name)));
-    if (missing.length === 0) {
-      complete.push(locales.map((locale) => join(dir, locale, name)));
-      continue;
-    }
-    const label = relative(contentDir, join(dir, '<locale>', name));
-    const message = `${label}: missing ${missing.join(', ')}`;
-    (missingIsError ? errors : warnings).push(message);
-  }
-  return complete;
+/** Locale folders (pages/, notes/): checks their names and returns the valid ones. */
+function localeFolders(dir: string): string[] {
+  return entries(dir).filter((name) => {
+    const valid = isLocale(name) && isDirectory(join(dir, name));
+    if (!valid) unexpected(join(dir, name), `a language folder: ${locales.join(', ')}`);
+    return valid;
+  });
 }
 
 if (!existsSync(contentDir)) {
@@ -61,36 +74,105 @@ if (!existsSync(contentDir)) {
   process.exit(0);
 }
 
-// Core pages (About, Now, Contact): every language is required.
-const pagesDir = join(contentDir, 'pages');
-for (const pair of checkPairs(pagesDir, true)) {
-  compareOutlines(`pages/${basename(pair[0] ?? '')}`, pair);
+for (const name of entries(contentDir)) {
+  if (
+    !['home', 'pages', 'projects', 'notes'].includes(name) ||
+    !isDirectory(join(contentDir, name))
+  )
+    unexpected(join(contentDir, name), 'home/, pages/, projects/ or notes/');
 }
 
-// Home page data: one YAML file per language is required.
+// Home: <locale>.yaml, all languages required once one exists.
 const homeDir = join(contentDir, 'home');
-if (existsSync(homeDir)) {
+const homeFiles = entries(homeDir).filter((name) => {
+  const valid = locales.some((locale) => name === `${locale}.yaml`);
+  if (!valid) unexpected(join(homeDir, name), `${locales.map((l) => `${l}.yaml`).join(' or ')}`);
+  return valid;
+});
+if (homeFiles.length > 0) {
   for (const locale of locales) {
-    if (!existsSync(join(homeDir, `${locale}.yaml`))) errors.push(`home/${locale}.yaml: missing`);
+    if (!homeFiles.includes(`${locale}.yaml`)) errors.push(`home/${locale}.yaml: missing`);
   }
 }
 
-// Projects: language-neutral meta.yaml plus one Markdown file per language, all required.
+// Core pages: <locale>/{about,now,contact}.md, every language required.
+const pagesDir = join(contentDir, 'pages');
+const pageNames = new Set<string>();
+for (const locale of localeFolders(pagesDir)) {
+  for (const name of entries(join(pagesDir, locale))) {
+    const page = name.replace(/\.md$/, '');
+    if (name.endsWith('.md') && corePages.includes(page)) pageNames.add(page);
+    else unexpected(join(pagesDir, locale, name), corePages.map((p) => `${p}.md`).join(', '));
+  }
+}
+for (const page of [...pageNames].sort()) {
+  const files = locales.map((locale) => join(pagesDir, locale, `${page}.md`));
+  const missing = locales.filter((_, index) => !existsSync(files[index] ?? ''));
+  if (missing.length > 0) errors.push(`pages/<locale>/${page}.md: missing ${missing.join(', ')}`);
+  else compareOutlines(`pages/${page}`, files);
+}
+
+// Projects: <slug>/meta.yaml plus <slug>/<locale>.md, all required.
 const projectsDir = join(contentDir, 'projects');
-for (const slug of subdirectories(projectsDir)) {
-  const required = ['meta.yaml', ...locales.map((locale) => `${locale}.md`)];
-  const missing = required.filter((name) => !existsSync(join(projectsDir, slug, name)));
+const projectFiles = ['meta.yaml', ...locales.map((locale) => `${locale}.md`)];
+for (const slug of entries(projectsDir)) {
+  const dir = join(projectsDir, slug);
+  if (!isDirectory(dir)) {
+    unexpected(dir, 'one folder per project');
+    continue;
+  }
+  if (!kebabCase.test(slug)) errors.push(`projects/${slug}: use lowercase-kebab-case`);
+  for (const name of entries(dir)) {
+    if (!projectFiles.includes(name)) unexpected(join(dir, name), projectFiles.join(', '));
+  }
+  const missing = projectFiles.filter((name) => !existsSync(join(dir, name)));
   if (missing.length > 0) errors.push(`projects/${slug}: missing ${missing.join(', ')}`);
   else
     compareOutlines(
       `projects/${slug}`,
-      locales.map((locale) => join(projectsDir, slug, `${locale}.md`)),
+      locales.map((locale) => join(dir, `${locale}.md`)),
     );
 }
 
-// Notes: may be published in one language first, so a missing translation is a warning.
-for (const pair of checkPairs(join(contentDir, 'notes'), false)) {
-  compareOutlines(`notes/${basename(pair[0] ?? '')}`, pair);
+// Notes: <locale>/<slug>.md. One language first is allowed, with a warning.
+const notesDir = join(contentDir, 'notes');
+const noteSlugs = new Set<string>();
+for (const locale of localeFolders(notesDir)) {
+  for (const name of entries(join(notesDir, locale))) {
+    const slug = name.replace(/\.md$/, '');
+    if (!name.endsWith('.md')) unexpected(join(notesDir, locale, name), 'Markdown (.md) notes');
+    else if (!kebabCase.test(slug))
+      errors.push(`notes/${locale}/${name}: use lowercase-kebab-case`);
+    else noteSlugs.add(slug);
+  }
+}
+for (const slug of [...noteSlugs].sort()) {
+  const files = locales.map((locale) => join(notesDir, locale, `${slug}.md`));
+  const missing = locales.filter((_, index) => !existsSync(files[index] ?? ''));
+  if (missing.length > 0) warnings.push(`notes/<locale>/${slug}.md: missing ${missing.join(', ')}`);
+  else compareOutlines(`notes/${slug}`, files);
+}
+
+// Dates must be real. The YAML parser silently turns an impossible date such as 2026-02-30
+// into 2 March before the schema sees it, so check the text as written.
+function isRealDate(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+function filesUnder(dir: string): string[] {
+  return entries(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return isDirectory(path) ? filesUnder(path) : [path];
+  });
+}
+for (const file of filesUnder(contentDir).filter((path) => /\.(?:md|ya?ml)$/.test(path))) {
+  const text = readFileSync(file, 'utf8');
+  const data = file.endsWith('.md') ? (/^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '') : text;
+  for (const [, key, value] of data.matchAll(/^(\w+):\s*['"]?(\d{4}-\d{2}-\d{2})\b/gm)) {
+    if (value && !isRealDate(value))
+      errors.push(`${label(file)}: ${key}: ${value} is not a real date`);
+  }
 }
 
 // The Now page must not silently go stale.
@@ -100,10 +182,7 @@ for (const locale of locales) {
   const updatedAt = /^updatedAt:\s*['"]?(\d{4}-\d{2}-\d{2})/m.exec(
     readFileSync(nowFile, 'utf8'),
   )?.[1];
-  if (!updatedAt) {
-    warnings.push(`pages/${locale}/now.md: no updatedAt date`);
-    continue;
-  }
+  if (!updatedAt) continue; // The schema reports a missing date during the build.
   const ageDays = Math.floor((Date.now() - Date.parse(updatedAt)) / 86_400_000);
   if (ageDays > NOW_MAX_AGE_DAYS) {
     warnings.push(
