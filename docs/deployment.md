@@ -13,7 +13,8 @@ Building and deploying are two separate steps:
 | Deploy | `npx wrangler deploy` | Uploads `dist/` as described in `wrangler.jsonc`: an assets-only Worker, no script |
 
 `wrangler.jsonc` sets the Worker name, the assets directory, trailing-slash handling
-(`/about` → `/about/`) and the nearest `404.html` for unknown URLs. It has no `main`, so no
+(`/about` → `/about/`) and the nearest `404.html` for unknown URLs. Its empty `previews` block
+is required by `wrangler preview`, which preview builds run. It has no `main`, so no
 Worker script runs and every request is a free static-asset request.
 
 ## 1. DNS zone (once)
