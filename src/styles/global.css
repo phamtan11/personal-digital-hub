@@ -3,7 +3,14 @@
  * typography is in prose.css. Documentation: docs/design-system.md.
  * The style guide (npm run dev → /styleguide/) shows every token in use.
  */
-@import 'tailwindcss';
+/* Scan only the folders that hold markup for utility classes. A default scan reads
+   every project file, and words in scripts or data (e.g. a `filter:` key) become CSS. */
+@import 'tailwindcss' source(none);
+@source '../components';
+@source '../layouts';
+@source '../pages';
+@source '../styleguide';
+@source '../views';
 
 /* Self-hosted web fonts, then the metric-matched local fallbacks used while they load. */
 @import './fonts.css';

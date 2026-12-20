@@ -98,7 +98,8 @@ principles: # three to six, shown as 01–06
     line: One sentence.
 ```
 
-The name, role line and button labels are interface text in `src/i18n/ui.ts`.
+The name, role line and button labels are interface text in `src/i18n/ui.ts`. Without a
+`home/<locale>.yaml`, the home page shows the name and role with an "in progress" line.
 
 ### About, Now, Contact: `pages/<locale>/<name>.md`
 
@@ -115,6 +116,15 @@ Text in Markdown.
 ```
 
 `updatedAt` is shown on the page. CI warns when the Now page is more than 90 days old.
+
+A page appears on the site (in the navigation, and linked from the home page) as soon as its
+file exists, and then it must exist in both languages. Until then nothing links to it. The home
+page's Now section shows the Now page's `description` and date.
+
+The links listed under the Contact text are not Markdown: they come from `profiles` in
+`src/lib/site.ts`. Add a profile there only once its public URL is confirmed.
+
+Fenced code blocks that name a language (` ```sql `) are highlighted at build time.
 
 ### Projects: `projects/<slug>/`
 

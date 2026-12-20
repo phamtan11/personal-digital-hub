@@ -7,6 +7,10 @@
  */
 import { z } from 'astro/zod';
 
+/** The core pages, each required in every language once it exists. */
+export const corePageNames = ['about', 'now', 'contact'] as const;
+export type CorePageName = (typeof corePageNames)[number];
+
 export const projectStatuses = [
   'exploring',
   'in-progress',

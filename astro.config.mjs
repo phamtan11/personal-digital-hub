@@ -1,9 +1,11 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { localizedNotFound } from './src/integrations/localized-not-found.ts';
 import { sitemap } from './src/integrations/sitemap.ts';
 import { styleguide } from './src/integrations/styleguide.ts';
+import { focusableCodeBlocks } from './src/lib/markdown.ts';
 import { siteUrl } from './src/lib/site.ts';
 
 // See docs/architecture.md and docs/adr/ for the reasoning behind each setting.
@@ -26,6 +28,13 @@ export default defineConfig({
     },
   },
   integrations: [localizedNotFound(), styleguide(), sitemap()],
+  markdown: {
+    // Prism marks code with classes (coloured in src/styles/prose.css). Shiki, the default,
+    // writes inline style="" attributes, which the Content-Security-Policy blocks.
+    syntaxHighlight: 'prism',
+    // Satteri is Astro's default Markdown processor; configured here only to add one plugin.
+    processor: satteri({ hastPlugins: [focusableCodeBlocks] }),
+  },
   vite: {
     plugins: [tailwindcss()],
   },

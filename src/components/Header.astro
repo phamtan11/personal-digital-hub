@@ -7,7 +7,8 @@
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
 import { localizePath, parsePath } from '../i18n/utils.ts';
-import { navItems, navState } from '../lib/navigation.ts';
+import { existingPaths } from '../data/content.ts';
+import { navItems, navState, visibleNavItems } from '../lib/navigation.ts';
 import { wordmark } from '../lib/site.ts';
 import LanguageSwitch from './LanguageSwitch.astro';
 import type { Translation } from './LanguageSwitch.astro';
@@ -23,7 +24,7 @@ interface Props {
 const { locale, translation, specimen } = Astro.props;
 const strings = t(locale);
 const currentPath = specimen?.currentPath ?? parsePath(Astro.url.pathname).path;
-const items = navItems.filter((item) => specimen !== undefined || item.ready);
+const items = specimen ? [...navItems] : visibleNavItems(await existingPaths(locale));
 const labelSuffix = specimen ? ' (example)' : '';
 ---
 

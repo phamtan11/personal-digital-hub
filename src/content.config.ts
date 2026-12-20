@@ -11,6 +11,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { locales } from './i18n/config.ts';
 import {
+  corePageNames,
   homeSchema,
   noteSchema,
   pageSchema,
@@ -31,7 +32,7 @@ function files(directory: string, pattern: string) {
 export const collections = {
   home: defineCollection({ loader: files('home', `${localeGlob}.yaml`), schema: homeSchema }),
   pages: defineCollection({
-    loader: files('pages', `${localeGlob}/{about,now,contact}.md`),
+    loader: files('pages', `${localeGlob}/{${corePageNames.join(',')}}.md`),
     schema: pageSchema,
   }),
   projectMeta: defineCollection({

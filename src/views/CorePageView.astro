@@ -1,0 +1,36 @@
+---
+/** About, Now and Contact: a page header from the frontmatter and the Markdown body. */
+import { render } from 'astro:content';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import { corePageLocales, getCorePage } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import ProseLayout from '../layouts/ProseLayout.astro';
+import type { CorePageName } from '../lib/content-schemas.ts';
+import { profilePage } from '../lib/structured-data.ts';
+
+interface Props {
+  locale: Locale;
+  name: CorePageName;
+}
+
+const { locale, name } = Astro.props;
+const page = await getCorePage(locale, name);
+if (!page) throw new Error(`Missing content: src/content/pages/${locale}/${name}.md`);
+const { Content } = await render(page);
+const { title, description, updatedAt } = page.data;
+---
+
+<ProseLayout
+  locale={locale}
+  title={`${title} — ${t(locale)['site.name']}`}
+  description={description}
+  heading={title}
+  intro={description}
+  updatedAt={updatedAt}
+  available={await corePageLocales(name)}
+  jsonLd={name === 'about' ? profilePage(locale, Astro.url.pathname) : undefined}
+>
+  <Content />
+  {name === 'contact' && <ProfileLinks locale={locale} slot="after" />}
+</ProseLayout>
