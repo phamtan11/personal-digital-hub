@@ -20,17 +20,17 @@ separator.
 
 ## Files
 
-| File                                  | Contents                                                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)    |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                 |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                         |
-| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                          |
-| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks        |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot) |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                               |
-| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                          |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                   |
+| File                                  | Contents                                                                                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)                                                     |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                                                                  |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                                                                          |
+| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                                                                           |
+| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks, ProjectRow, ProjectDatasheet, StatusBadge, StatusTrack |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot)                                                  |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                                                                                |
+| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                                                                           |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                                                                    |
 
 ## Colour
 
@@ -188,9 +188,18 @@ heading scale. Re-measure when a font package's major version changes.
   introduction and two buttons, beside the hero graphic. Below 1024 px the graphic follows the
   buttons, so the text and both buttons fit the first screen. Below 768 px the positioning puts
   each part on its own line and hides the "·", so it never hangs at a line end. Then Focus (two columns
-  of hairline items), What I believe (on a sheet, monospaced numbers) and Now. Featured projects join
-  in Phase 5, as panels with a motif and a status label, once the projects collection has real
-  entries.
+  of hairline items), Building (featured projects, as project rows, with an "All projects"
+  button), What I believe (on a sheet, monospaced numbers) and Now. Building appears only when a
+  project is marked `featured`.
+- **Projects.** The index is a page header followed by full-width project rows, not a card
+  grid. A row (`ProjectRow.astro`) shows the status and start month, then the name (a link),
+  summary and stack. A container query lays it out: in a wide container (the index) the status
+  sits in columns 1–4 and the text in 6–12; in a narrow one (the home section) they stack.
+- **Project page.** The page header (eyebrow "Projects", name, summary, update date), then a
+  sheet laid out like About with `.prose-editorial`: Project facts (the datasheet), Problem,
+  Objectives, the optional Markdown body, Learnings and the disclaimers. Sections without
+  content are not rendered. The datasheet (`ProjectDatasheet.astro`) is a `<dl>` of hairline
+  rows: status with its track, start month, last update, stack, and public links.
 - **Hero graphic.** `HeroGraphic.astro`: an abstract flow from sources to one outcome, inline
   SVG coloured by token classes, with a label (Sources, Systems, Outcomes) under each tier. A
   wide strip below 1024 px and a taller drawing from 1024 px. The amber dashes drift towards the
@@ -234,7 +243,12 @@ heading scale. Re-measure when a font package's major version changes.
   without JavaScript: the header is its own layer and stays still, and when the language changes
   the filled `EN | VI` mark slides to its new place. Switching theme cross-fades too, where the
   browser supports view transitions. All motion stops under `prefers-reduced-motion`.
-- **Status** is always written out in text, never shown by colour alone.
+- **Status** is always written out in text, never shown by colour alone. `StatusBadge` adds a
+  small glyph that repeats it: an open circle (Exploring), a half circle (In progress), a full
+  circle (Completed), a diamond (Experimental) and pause bars (Paused). `StatusTrack` shows
+  Exploring → In progress → Completed as three bars, filled up to the current stage, with every
+  stage named and the current one marked `aria-current="step"` and set in ink. Experimental and
+  Paused are not stages on that line, so they show the label alone.
 
 ## Checks
 

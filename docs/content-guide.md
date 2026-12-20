@@ -144,6 +144,16 @@ links: # only links that exist and are public; all optional
 disclaimers: [not-investment-advice, not-affiliated-buffett] # optional
 ```
 
+- **`status`** is shown as a label with a glyph. Exploring, In progress and Completed also show
+  a progress track; Experimental and Paused show the label alone. Exploring means nothing usable
+  exists yet.
+- **`featured: true`** lists the project in the home page's Building section. The projects
+  index lists every project.
+- **`links`** appear in the project's datasheet as "Live app", "Source code" and
+  "Documentation". Leave out any link that is not public yet.
+- **`disclaimers`** appear at the end of the project page, in both languages, with fixed text
+  from `src/i18n/ui.ts`.
+
 `en.md` and `vi.md` hold the text:
 
 ```markdown
@@ -159,6 +169,10 @@ learnings: # optional; the section is hidden when empty
 
 Optional longer text in Markdown, e.g. the approach and what comes next.
 ```
+
+The page shows, in order: the datasheet, Problem, Objectives, the Markdown body, Learnings and
+the disclaimers. Start each part of the body with a `##` heading (e.g. "Approach", "What's
+next"), so it lines up with the sections around it.
 
 ### Notes: `notes/<locale>/<slug>.md`
 

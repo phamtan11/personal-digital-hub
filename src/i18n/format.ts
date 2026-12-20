@@ -25,3 +25,15 @@ export function isoDate(date: Date): string {
     timeZone,
   }).format(date);
 }
+
+/**
+ * A month written as YYYY-MM, e.g. a project's start: "Nov 2026" / "thg 11 2026".
+ * Formatted in UTC, because a month has no time of day to shift.
+ */
+export function formatMonth(month: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}

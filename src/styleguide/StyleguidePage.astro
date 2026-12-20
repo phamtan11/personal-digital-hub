@@ -9,9 +9,12 @@ import HeroGraphic from '../components/HeroGraphic.astro';
 import Prose from '../components/Prose.astro';
 import Section from '../components/Section.astro';
 import SectionLabel from '../components/SectionLabel.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import StatusTrack from '../components/StatusTrack.astro';
 import { locales } from '../i18n/config.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contrastRatio, readColorTokens } from '../lib/color.ts';
+import { projectStatuses } from '../lib/content-schemas.ts';
 import globalCss from '../styles/global.css?raw';
 
 const tokens = readColorTokens(globalCss);
@@ -273,6 +276,24 @@ GROUP BY account_id;`}</code></pre>
     </p>
     <div class="mt-6 max-w-[32rem]">
       <HeroGraphic labels={{ sources: 'Sources', systems: 'Systems', outcomes: 'Outcomes' }} />
+    </div>
+
+    <h3 class="mt-14 text-h3">Project status</h3>
+    <p class="mt-2 max-w-prose text-small text-muted">
+      Every status, as a label with a glyph and, for the three stages, the progress track. The text
+      carries the meaning; the glyph and track only repeat it.
+    </p>
+    <ul class="mt-6">
+      {projectStatuses.map((status) => (
+        <li class="grid gap-x-6 gap-y-3 border-t border-rule py-4 last:border-b sm:grid-cols-[11rem_1fr] sm:items-start">
+          <StatusBadge locale="en" status={status} />
+          <StatusTrack locale="en" status={status} />
+        </li>
+      ))}
+    </ul>
+    <div lang="vi" class="surface-sheet mt-6 grid gap-4 p-5">
+      <StatusBadge locale="vi" status="in-progress" />
+      <StatusTrack locale="vi" status="in-progress" />
     </div>
 
     <h3 class="mt-14 text-h3">Header</h3>

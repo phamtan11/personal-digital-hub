@@ -1,0 +1,32 @@
+---
+/** /projects/: every project as a full-width row, in list order. */
+import ProjectRow from '../components/ProjectRow.astro';
+import { getProjects } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import PageLayout from '../layouts/PageLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const strings = t(locale);
+const projects = await getProjects(locale);
+---
+
+<PageLayout
+  locale={locale}
+  title={`${strings['projects.title']} — ${strings['site.name']}`}
+  description={strings['projects.description']}
+  heading={strings['projects.title']}
+  intro={strings['projects.description']}
+>
+  <div class="site-container py-16 md:py-24">
+    <ul>
+      {projects.map((project) => (
+        <ProjectRow locale={locale} project={project} />
+      ))}
+    </ul>
+  </div>
+</PageLayout>

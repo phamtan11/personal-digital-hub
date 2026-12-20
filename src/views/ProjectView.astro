@@ -1,0 +1,69 @@
+---
+/**
+ * A project page (docs/plan-v1.md §4): header with the name and summary, then on a sheet the
+ * datasheet, Problem, Objectives, the optional Markdown body (e.g. approach, what's next),
+ * Learnings and the disclaimers. Sections without content are left out.
+ */
+import { render } from 'astro:content';
+import ProjectDatasheet from '../components/ProjectDatasheet.astro';
+import { getProjects } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import ProseLayout from '../layouts/ProseLayout.astro';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const strings = t(locale);
+const project = (await getProjects(locale)).find((candidate) => candidate.slug === slug);
+if (!project) throw new Error(`Missing content: src/content/projects/${slug}/${locale}.md`);
+const { meta, entry } = project;
+const { name, summary, problem, objectives, learnings } = entry.data;
+const { Content } = await render(entry);
+---
+
+<ProseLayout
+  locale={locale}
+  title={`${name} — ${strings['site.name']}`}
+  description={summary}
+  eyebrow={strings['projects.title']}
+  heading={name}
+  intro={summary}
+  variant="editorial"
+  fallbackPath="/projects/"
+>
+  <h2>{strings['project.facts']}</h2>
+  <ProjectDatasheet locale={locale} meta={meta} />
+  <h2>{strings['project.problem']}</h2>
+  <p>{problem}</p>
+  <h2>{strings['project.objectives']}</h2>
+  <ul>
+    {objectives.map((objective) => (
+      <li>{objective}</li>
+    ))}
+  </ul>
+  <Content />
+  {learnings && learnings.length > 0 && (
+    <>
+      <h2>{strings['project.learnings']}</h2>
+      <ul>
+        {learnings.map((learning) => (
+          <li>{learning}</li>
+        ))}
+      </ul>
+    </>
+  )}
+  {meta.disclaimers.length > 0 && (
+    <>
+      <h2>{strings['project.disclaimers']}</h2>
+      <ul>
+        {meta.disclaimers.map((disclaimer) => (
+          <li>{strings[`disclaimer.${disclaimer}`]}</li>
+        ))}
+      </ul>
+    </>
+  )}
+</ProseLayout>

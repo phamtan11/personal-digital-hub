@@ -1,0 +1,46 @@
+---
+/**
+ * List styles are reset with utilities, so the track looks the same inside `.prose`.
+ *
+ * Where a project is on the Exploring → In progress → Completed line. The current stage is
+ * marked with aria-current and in ink; earlier stages and the current one fill their bar.
+ * Renders nothing for statuses that are not stages (Experimental, Paused).
+ */
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import type { ProjectStatus } from '../lib/content-schemas.ts';
+import { statusTrack, trackPosition } from '../lib/projects.ts';
+
+interface Props {
+  locale: Locale;
+  status: ProjectStatus;
+}
+
+const { locale, status } = Astro.props;
+const strings = t(locale);
+const position = trackPosition(status);
+---
+
+{position !== undefined && (
+  <ol
+    aria-label={strings['project.track']}
+    class="grid max-w-[24rem] list-none grid-cols-3 gap-1.5 p-0 *:mt-0"
+  >
+    {statusTrack.map((stage, index) => (
+      <li aria-current={index === position ? 'step' : undefined}>
+        <span
+          aria-hidden="true"
+          class:list={['block h-1', index <= position ? 'bg-accent' : 'bg-rule']}
+        ></span>
+        <span
+          class:list={[
+            'mt-2 block font-mono text-meta tracking-[0.04em]',
+            index === position ? 'text-ink' : 'text-muted',
+          ]}
+        >
+          {strings[`status.${stage}`]}
+        </span>
+      </li>
+    ))}
+  </ol>
+)}

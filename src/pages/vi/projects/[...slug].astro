@@ -1,0 +1,12 @@
+---
+import { projectPaths } from '../../../data/content.ts';
+import ProjectView from '../../../views/ProjectView.astro';
+import ProjectsIndexView from '../../../views/ProjectsIndexView.astro';
+
+/** /projects/ and one page per project, once a project exists in this language. */
+export const getStaticPaths = () => projectPaths('vi');
+
+const { slug } = Astro.props;
+---
+
+{slug ? <ProjectView locale="vi" slug={slug} /> : <ProjectsIndexView locale="vi" />}
