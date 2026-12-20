@@ -54,13 +54,14 @@ docs/           Architecture, deployment, conventions, content guide, ADRs, plan
 public/         Files served as-is: _headers, _redirects, favicon, robots.txt, og/ social cards
 scripts/        validate-content.ts (before build), audit-dist.ts (after build), og/ card templates
 src/
-  components/   Seo, Header, Footer, LanguageSwitch, Section, SectionLabel, Prose
+  components/   Seo, Header, Footer, LanguageSwitch, Section, SectionLabel, Prose, ProfileLinks
   content/      Pages, projects and notes (Markdown/YAML); see the content guide
+  data/         Reads the content collections: entries, and which pages exist
   i18n/         Locale config, interface strings, pure path and date helpers
   integrations/ Build hooks (localized 404 pages, style guide route, sitemap)
   layouts/      Document shell (metadata, skip link, header, footer) and page layouts
-  lib/          Pure helpers: site constants, content schemas, JSON-LD, sitemap, colours
-  pages/        Thin route files: one per page and language (pages/vi/ for Vietnamese)
+  lib/          Pure helpers: site constants, schemas, navigation, JSON-LD, sitemap, Markdown
+  pages/        Thin route files per language (pages/vi/ for Vietnamese); [page].astro = core pages
   styleguide/   The style guide page (dev and preview builds only)
   styles/       Design tokens, fonts, base and prose styles
   views/        Page bodies shared by both languages

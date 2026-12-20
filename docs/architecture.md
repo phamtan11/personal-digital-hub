@@ -20,21 +20,23 @@ integration, so no deployment secrets exist in this repository or in GitHub.
 
 | Path                | Responsibility                                                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/pages/`        | Routes only. Each file is a few lines that render a view with a fixed `locale`. Vietnamese routes live in `src/pages/vi/`.                                                                                                           |
+| `src/pages/`        | Routes only. Each file is a few lines that render a view with a fixed `locale`. `[page].astro` builds one route per core page (About, Now, Contact) whose content exists. Vietnamese routes live in `src/pages/vi/`.                 |
 | `src/views/`        | The body of each page, shared by both languages. A view takes `locale` and never hard-codes copy.                                                                                                                                    |
 | `src/layouts/`      | The document shell: `<html lang>`, metadata (through `components/Seo.astro`), font preloads, skip link, header, footer.                                                                                                              |
 | `src/i18n/`         | `config.ts` (locales), `ui.ts` (interface strings, type-checked for parity), `utils.ts` (pure path helpers, hreflang alternates, language-switch targets), `format.ts` (dates).                                                      |
 | `src/content/`      | Content as Markdown/YAML; layout and formats in the [content guide](content-guide.md). Collections are declared in `src/content.config.ts`.                                                                                          |
+| `src/data/`         | The one module that reads content collections (`astro:content`): entries for the views, and which pages exist.                                                                                                                       |
 | `src/styles/`       | Design tokens (`@theme` in `global.css`), fonts and prose styles. See [design system](design-system.md).                                                                                                                             |
-| `src/lib/`          | Pure modules: site constants, content schemas, JSON-LD builders, sitemap rendering, HTML tag reading, colour helpers.                                                                                                                |
-| `src/components/`   | Shared building blocks: header, footer, language switcher, sections, prose wrapper.                                                                                                                                                  |
+| `src/lib/`          | Pure modules: site constants and public profiles, content schemas, navigation, JSON-LD builders, sitemap rendering, the Markdown code-block plugin, HTML tag reading, colour helpers.                                                |
+| `src/components/`   | Shared building blocks: header, footer, language switcher, sections, prose wrapper, profile links.                                                                                                                                   |
 | `src/integrations/` | Build hooks. `localized-not-found.ts` moves `vi/404/index.html` to `vi/404.html` so Pages serves it for unknown `/vi/*` URLs. `styleguide.ts` adds `/styleguide/` in dev and preview builds only. `sitemap.ts` writes `sitemap.xml`. |
 | `public/`           | Served as-is: `_headers` (security headers), `_redirects`, `favicon.svg`, `robots.txt`, `og/` (social cards).                                                                                                                        |
 | `scripts/`          | `validate-content.ts` (content layout and bilingual rules, before the build), `audit-dist.ts` (checks the build output), `og/` (social card templates).                                                                              |
 
 Pure modules (`src/i18n/*.ts`, `src/lib/*.ts`) import nothing from the Astro runtime (only the
 schema library `astro/zod`), so the same code runs in the build, in `node --test` and in the
-scripts.
+scripts. `src/data/` is their Astro-dependent counterpart: views and components get content
+from it and never query collections themselves.
 
 ## Languages
 
@@ -45,6 +47,14 @@ canonical URL, and `hreflang` alternates for each language it exists in plus `x-
 language; for a note that is not translated, it links to that language's list of notes. There
 is no automatic redirect based on the browser's language. See
 [ADR 0002](adr/0002-i18n-url-scheme.md).
+
+## Pages follow their content
+
+A page is built only when its content exists. `src/pages/[page].astro` asks `src/data/` which
+core pages have a Markdown file and creates a route for each. The navigation, the home page's
+links and its Now section use the same answer. An unwritten page is therefore never linked, and
+no placeholder page is published. Once a core page exists in one language, `validate-content.ts`
+requires it in the other.
 
 ## Search and sharing
 
@@ -61,6 +71,8 @@ is no automatic redirect based on the browser's language. See
   templates in `scripts/og/`, with the command in its README.
 - **JSON-LD** (`src/lib/structured-data.ts`):
   - the home page has `WebSite` and `Person` (job title only, never an employer);
+  - About has a `ProfilePage` whose main entity is that `Person`;
+  - `Person.sameAs` lists the public profiles in `src/lib/site.ts`, once they are set;
   - notes will use `BlogPosting`.
 - **`sitemap.xml`** is written after the build from the pages' own canonical and `hreflang`
   tags (`src/integrations/sitemap.ts`), so it cannot disagree with them. `robots.txt` points
@@ -71,6 +83,8 @@ is no automatic redirect based on the browser's language. See
 - **No JavaScript, no inline styles.** This makes a very strict Content-Security-Policy possible
   (`script-src 'none'; style-src 'self'`), set in `public/_headers`. `audit-dist.ts` fails the
   build output if a `<script>` (other than JSON-LD data), `<style>` or `style=""` appears.
+  Markdown code blocks are therefore highlighted with Prism, which marks tokens with classes.
+  Astro's default highlighter, Shiki, writes inline colours that the policy would block.
 - **Other headers:** `nosniff`, a strict referrer policy, a restrictive `Permissions-Policy`,
   `frame-ancestors 'none'`, and HSTS on a ramp (see [deployment](deployment.md)).
 - **No secrets.** The build needs none. GitHub secret scanning with push protection is enabled
@@ -115,7 +129,8 @@ Every pull request must pass `npm run validate` and the link check in CI:
 6. **Links:** `lychee --offline --include-fragments` over `dist/`.
 
 **Performance budgets:** 0 KB JavaScript, CSS ≤ 20 KB gzipped, at most 4 font files on first
-view, and images through `astro:assets`. The release checklist (Lighthouse, axe, real devices,
+view for plain text (italic and bold add files only where used; see
+[design system](design-system.md#font-loading)), and images through `astro:assets`. The release checklist (Lighthouse, axe, real devices,
 security headers) is in [plan-v1.md](plan-v1.md#5-quality-bar-good-enough-made-measurable).
 
 ## Deliberately not included

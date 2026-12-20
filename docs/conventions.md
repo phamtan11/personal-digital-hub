@@ -7,11 +7,14 @@
 - **TypeScript** uses the strictest settings, plus `erasableSyntaxOnly`: no `enum`, `namespace`
   or parameter properties, so `.ts` files run directly under Node's type stripping.
 - **Pure modules** (`src/i18n/`, `src/lib/`) import nothing from the Astro runtime (the schema
-  library `astro/zod` is fine) and use explicit `.ts`
+  library `astro/zod` and type-only imports are fine) and use explicit `.ts`
   extensions in relative imports. That keeps them testable with `node --test` and importable
   from `scripts/`.
 - **Pages are thin.** A file in `src/pages/` (or `src/pages/vi/`) only renders a view with a
-  fixed `locale`. Logic and markup live in `src/views/` and `src/components/`.
+  fixed `locale`. Logic and markup live in `src/views/` and `src/components/`. Routes that
+  depend on content take their `getStaticPaths` from `src/data/`.
+- **Content is read in `src/data/`**, the only place that calls `getCollection` or `getEntry`.
+  Views and components ask it, so what exists is decided in one place.
 - **No hard-coded copy** in components or views. Interface strings go in `src/i18n/ui.ts` (both
   languages, enforced by types). Long-form text goes in `src/content/`. The style guide
   (`src/styleguide/`) is the exception: it is an internal tool, in English only.
@@ -28,6 +31,9 @@
 - **No inline styles:** no `style=""` attributes and no `define:vars`. The Content-Security-Policy
   forbids them and the dist audit fails on them. Component `<style>` blocks are fine, because
   they compile to the external stylesheet.
+- **Where classes are found.** Tailwind generates utilities only from the markup folders listed
+  with `@source` in `global.css` (components, layouts, pages, styleguide, views). A class
+  written anywhere else is not generated.
 - **Accessibility** is part of done: semantic elements, one `<h1>` per page, visible focus, text
   contrast of at least 4.5:1, touch targets of at least 24 px (44 px in navigation), and
   status never conveyed by colour alone.

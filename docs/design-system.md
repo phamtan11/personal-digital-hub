@@ -11,16 +11,16 @@ if one does.
 
 ## Files
 
-| File                                  | Contents                                                            |
-| ------------------------------------- | ------------------------------------------------------------------- |
-| `src/styles/global.css`               | Tokens (`@theme`), base element styles, utilities                   |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order         |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                 |
-| `src/styles/prose.css`                | Long-form typography (`.prose`), used by notes and text pages       |
-| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, Prose        |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page heading), ProseLayout |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`       |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`         |
+| File                                  | Contents                                                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `src/styles/global.css`               | Tokens (`@theme`), base element styles, utilities                                                         |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                               |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                       |
+| `src/styles/prose.css`                | Long-form typography (`.prose`), used by notes and text pages                                             |
+| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, Prose, ProfileLinks                                |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page heading), ProseLayout (Markdown body, then an `after` slot) |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                             |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`                                               |
 
 ## Colour
 
@@ -83,6 +83,9 @@ Sizes are fluid (`clamp()`): they grow from a 360 px wide window up to about 140
 | `text-small`   | 15 px      | 1.5         | Navigation, captions       |
 | `text-meta`    | 13 px      | 1.4         | Labels (with `label-meta`) |
 
+Tailwind builds utilities only from the markup folders listed with `@source` in `global.css`.
+Scanning every file would turn ordinary words in scripts and data (`table`, `filter`) into CSS.
+
 Vietnamese pages (`:lang(vi)`) get a body line height of 1.75 so that stacked diacritics on
 adjacent lines never touch. Headings use `text-wrap: balance`, and paragraphs use `pretty`.
 
@@ -94,8 +97,13 @@ adjacent lines never touch. Headings use `text-wrap: balance`, and paragraphs us
   `unicode-range`s overlap, the browser uses the face declared last. ă, đ, ĩ, ũ, ơ and ư are in
   both latin-ext and vietnamese, so this order serves them from the vietnamese file. Fontsource's
   own CSS uses the opposite order, which adds a third file per face to most Vietnamese pages.
-- **First view.** English pages download 3 files; Vietnamese pages download 4. The budget is 4.
-  English pages also need the sans vietnamese file, for "Tiếng Việt" in the language switcher.
+- **First view.** For plain text, English pages download 3 files and Vietnamese pages 4. The
+  budget is 4. English pages also need the sans vietnamese file, for "Tiếng Việt" in the
+  language switcher.
+- **Emphasis costs extra, only where used.** Italic (`*text*`) and semibold (`**text**`, prose
+  `h4`) are real faces, each one more file on English pages and two on Vietnamese pages (about
+  21 KB + 12 KB). A Vietnamese page using both downloads 8 files. Browser-synthesised bold would
+  cost nothing but smears stacked diacritics.
 - **Preloads.** BaseLayout preloads the latin serif and sans files on every page, and the
   vietnamese files too on Vietnamese pages. The audit checks that every preloaded font is one
   the stylesheet uses; otherwise the browser would download it twice.
@@ -131,9 +139,10 @@ fallback: its bold is 14% wider than Newsreader 600.
   that width, the label sits above the content.
 - **Header.** One row on desktop. On mobile, the wordmark and language switcher share the first
   row and the navigation wraps onto a second. There is no hamburger menu (it would need
-  JavaScript). Navigation items appear only once their page exists (`ready` in
-  `src/lib/navigation.ts`).
+  JavaScript). Navigation items appear only once their page exists (`visibleNavItems` in
+  `src/lib/navigation.ts`, fed by `src/data/content.ts`).
 - **Footer.** A colophon: copyright, "views are my own", build date, commit link and source link.
+  The two lines sit side by side from 1024 px; below that they stack, so neither wraps.
 
 ## Interaction and accessibility
 
@@ -144,7 +153,9 @@ fallback: its bold is 14% wider than Newsreader 600.
 - **Target size.** Navigation and language links are at least 44 px tall. Other standalone
   links are at least 24 px. Inline links in running text are exempt (WCAG 2.5.8).
 - **Code blocks** scroll horizontally and carry `tabindex="0"`, so keyboard users can scroll
-  them. ESLint allows `tabindex` on `<pre>` for this reason.
+  them. `src/lib/markdown.ts` adds it to Markdown code; ESLint allows it on `<pre>` in templates.
+  Highlighting is quiet: comments and punctuation muted, keywords and literals in the accent,
+  function names semibold, everything else ink.
 - **Separators.** Inline " · " separators are preceded by a no-break space, so a line never
   starts with "·".
 - **Motion.** Links animate their underline. Page navigations cross-fade through
@@ -156,7 +167,7 @@ fallback: its bold is 14% wider than Newsreader 600.
 Automated, on every pull request:
 
 - **Contrast:** `tests/design-tokens.test.ts`.
-- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 5.4 KB today), that
+- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 5.5 KB today), that
   every `url()` in the CSS exists, and that font preloads are valid.
 - **Templates:** ESLint accessibility rules.
 
