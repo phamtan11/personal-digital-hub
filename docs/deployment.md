@@ -80,7 +80,7 @@ curl -sI https://<host>/_headers | head -1               # 404: the file is appl
 
 ## 3. Custom domain (once the zone is Active)
 
-1. Add the domain to `wrangler.jsonc` in a pull request, so it is reviewed and versioned:
+1. The domain is declared in `wrangler.jsonc` (added 2026-12-20), so it is reviewed and versioned:
 
    ```jsonc
    "routes": [{ "pattern": "tanpk.id.vn", "custom_domain": true }]

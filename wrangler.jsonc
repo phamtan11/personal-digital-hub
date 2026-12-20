@@ -15,6 +15,9 @@
     // Unknown URLs get the nearest 404.html with status 404, so /vi/* gets vi/404.html.
     "not_found_handling": "404-page",
   },
+  // The public address. Cloudflare creates the DNS record and certificate on deploy. www is
+  // redirected to it by a Redirect Rule in the dashboard (docs/deployment.md), not served here.
+  "routes": [{ "pattern": "tanpk.id.vn", "custom_domain": true }],
   // personal-digital-hub.<account>.workers.dev and preview URLs. public/_headers marks every
   // workers.dev host noindex; the public address is the custom domain.
   "workers_dev": true,
