@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .astro/
+.wrangler/
 
 # Environment files: never commit real values (.env.example is the only exception)
 .env

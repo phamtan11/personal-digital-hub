@@ -1,9 +1,9 @@
 import type { AstroIntegration } from 'astro';
 
 /**
- * Adds the style guide at /styleguide/ in `astro dev` and in Cloudflare Pages preview
- * deployments (any branch other than main). Production builds, and the CI build that
- * the audit checks, never contain it.
+ * Adds the style guide at /styleguide/ in `astro dev` and in Workers Builds preview
+ * builds (any branch other than main). Production builds, and the CI build that the
+ * audit checks, never contain it.
  */
 export function styleguide(): AstroIntegration {
   return {
@@ -11,7 +11,7 @@ export function styleguide(): AstroIntegration {
     hooks: {
       'astro:config:setup': ({ command, injectRoute, logger }) => {
         const isPreviewDeployment =
-          process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH !== 'main';
+          process.env.WORKERS_CI === '1' && process.env.WORKERS_CI_BRANCH !== 'main';
         if (command !== 'dev' && !isPreviewDeployment) return;
         injectRoute({
           pattern: '/styleguide',

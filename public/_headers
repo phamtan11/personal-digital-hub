@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers. See docs/deployment.md and docs/adr/0001-static-astro-zero-js.md.
+# Response headers for Cloudflare Workers static assets. See docs/deployment.md and docs/adr/0001-static-astro-zero-js.md.
 #
 # The site ships no JavaScript and no inline styles (scripts/audit-dist.ts enforces this),
 # which is what allows such a strict Content-Security-Policy.
@@ -8,7 +8,7 @@
 # both are hard to undo.
 #
 # PRE-LAUNCH: the X-Robots-Tag line in the /* block keeps the whole site out of search
-# engines. Remove that line at launch (Phase 7). The *.pages.dev rules below stay forever.
+# engines. Remove that line at launch (Phase 7). The workers.dev rule below stays forever.
 
 /*
   Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
@@ -20,11 +20,10 @@
   Strict-Transport-Security: max-age=86400
   X-Robots-Tag: noindex
 
-# Preview and production *.pages.dev hosts must never be indexed, even after launch.
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
+# workers.dev hosts must never be indexed, even after launch: the production address
+# (personal-digital-hub.<account>.workers.dev) and every preview (<preview>-personal-digital-hub.
+# <account>.workers.dev). The public address is the custom domain.
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
 
 # Build assets have content hashes in their names, so they can be cached forever.

@@ -1,5 +1,5 @@
-# Validation only. Deployment is done by Cloudflare Pages' own Git integration,
-# so this workflow needs no secrets and only read access to the repository.
+# Validation only. Deployment is done by Cloudflare Workers Builds (Cloudflare's own Git
+# integration), so this workflow needs no secrets and only read access to the repository.
 name: CI
 
 on:
@@ -16,6 +16,7 @@ concurrency:
 
 env:
   ASTRO_TELEMETRY_DISABLED: 1
+  WRANGLER_SEND_METRICS: false
 
 jobs:
   validate:
@@ -40,6 +41,11 @@ jobs:
 
       - name: Validate (format, lint, types, tests, content, build, audit)
         run: npm run validate
+
+      # A dry run needs no Cloudflare account: it only checks that wrangler.jsonc is valid
+      # and that the assets in dist/ can be uploaded, so Workers Builds won't fail on them.
+      - name: Check the Workers deployment config
+        run: npm run check:worker
 
       - name: Check internal links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0

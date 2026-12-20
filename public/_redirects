@@ -1,4 +1,4 @@
-# Cloudflare Pages redirects.
+# Redirects for Cloudflare Workers static assets.
 #
 # Reserved for short links to future subdomain applications (docs/adr/0005-subdomain-policy.md),
 # added only once the application exists, for example:

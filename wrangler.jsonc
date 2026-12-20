@@ -1,0 +1,22 @@
+// Cloudflare Workers static assets. See docs/deployment.md and docs/adr/0006-workers-static-assets.md.
+//
+// `astro build` writes the site to dist/; `wrangler deploy` (run by Workers Builds) uploads it.
+// There is no "main": no Worker script runs, so every request is a free static-asset request.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must equal the Worker's name in the Cloudflare dashboard, or Workers Builds fails.
+  "name": "personal-digital-hub",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist/",
+    // The default, stated explicitly: /about/ is served from about/index.html with no
+    // redirect, and /about redirects to /about/ (the canonical form).
+    "html_handling": "auto-trailing-slash",
+    // Unknown URLs get the nearest 404.html with status 404, so /vi/* gets vi/404.html.
+    "not_found_handling": "404-page",
+  },
+  // personal-digital-hub.<account>.workers.dev and preview URLs. public/_headers marks every
+  // workers.dev host noindex; the public address is the custom domain.
+  "workers_dev": true,
+  "preview_urls": true,
+}
