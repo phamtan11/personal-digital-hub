@@ -28,22 +28,22 @@ const items = specimen ? [...navItems] : visibleNavItems(await existingPaths(loc
 const labelSuffix = specimen ? ' (example)' : '';
 ---
 
-<header class="border-b border-rule">
-  <div class="site-container flex flex-wrap items-center justify-between gap-x-10">
+<header>
+  <div class="site-container flex flex-wrap items-center justify-between gap-x-10 md:min-h-22">
     <a
       href={localizePath('/', locale)}
       aria-label={strings['nav.homeLink']}
-      class="inline-flex min-h-16 items-center gap-2.5 font-mono text-meta font-semibold tracking-[0.24em] no-underline"
+      class="inline-flex min-h-16 items-center gap-2.5 font-display text-[1.375rem] leading-none font-extrabold tracking-[0.04em] text-ink no-underline"
     >
-      <span aria-hidden="true" class="size-2 bg-accent"></span>
+      <span aria-hidden="true" class="size-3 bg-accent"></span>
       {wordmark}
     </a>
     {items.length > 0 && (
       <nav
         aria-label={`${strings['nav.primary']}${labelSuffix}`}
-        class="order-last -mt-3 w-full pb-2 md:order-none md:mt-0 md:w-auto md:flex-1 md:pb-0"
+        class="order-last -mt-2 w-full border-t border-rule pb-1 md:order-none md:mt-0 md:w-auto md:flex-1 md:border-t-0 md:pb-0"
       >
-        <ul class="flex flex-wrap gap-x-6 md:justify-end md:gap-x-7">
+        <ul class="flex flex-wrap gap-x-5 md:justify-end md:gap-x-8">
           {items.map((item) => {
             const state = navState(item.path, currentPath);
             return (
@@ -52,8 +52,8 @@ const labelSuffix = specimen ? ' (example)' : '';
                   href={localizePath(item.path, locale)}
                   aria-current={state === 'page' ? 'page' : undefined}
                   class:list={[
-                    'inline-flex min-h-11 items-center text-small no-underline hover:underline',
-                    state !== 'none' && 'underline decoration-2',
+                    'inline-flex min-h-11 items-center text-small no-underline hover:text-ink',
+                    state === 'none' ? 'text-muted' : 'text-ink underline decoration-2',
                   ]}
                 >
                   {strings[item.labelKey]}

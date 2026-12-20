@@ -1,11 +1,12 @@
 ---
 /**
  * The document shell for every page: <html lang>, metadata (via <Seo>), font preloads,
- * skip link, header and footer.
+ * skip link, header and footer. <main> is full width: views and layouts place their own
+ * `site-container`, so bands (page headers, light sheets) can run edge to edge.
  */
 import '../styles/global.css';
-import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
-import serifVietnamese from '@fontsource-variable/newsreader/files/newsreader-vietnamese-wght-normal.woff2?url';
+import displayLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import displayVietnamese from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-vietnamese-opsz-normal.woff2?url';
 import sansLatin from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url';
 import sansVietnamese from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2?url';
 import Footer from '../components/Footer.astro';
@@ -56,8 +57,8 @@ const translation = indexable
 // Vietnamese subsets on Vietnamese pages. Other subsets and weights load on demand.
 const fontPreloads =
   locale === 'vi'
-    ? [serifLatin, serifVietnamese, sansLatin, sansVietnamese]
-    : [serifLatin, sansLatin];
+    ? [displayLatin, displayVietnamese, sansLatin, sansVietnamese]
+    : [displayLatin, sansLatin];
 ---
 
 <!doctype html>
@@ -75,7 +76,8 @@ const fontPreloads =
       article={article}
       jsonLd={jsonLd}
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e1726" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
@@ -84,12 +86,12 @@ const fontPreloads =
   <body class="flex min-h-dvh flex-col">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-paper focus:px-4 focus:py-3 focus:text-small"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-accent focus:px-4 focus:py-3 focus:text-small focus:text-on-accent"
     >
       {t(locale)['nav.skipToContent']}
     </a>
     <Header locale={locale} translation={translation} />
-    <main id="main" class="site-container flex-1">
+    <main id="main" class="flex-1">
       <slot />
     </main>
     <Footer locale={locale} />

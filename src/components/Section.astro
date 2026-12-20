@@ -1,30 +1,38 @@
 ---
 /**
- * A page section with its label in the left margin on wide screens (columns 1–3 of 12)
- * and above the content on narrow screens. Separated from the previous section by a hairline.
+ * A full-width page section on the editorial grid. From 1024px its number and heading sit
+ * in columns 1–4 and the content in columns 6–12; below that, the heading sits above the
+ * content. `tone="sheet"` puts the section on an off-white band.
  */
-import SectionLabel from './SectionLabel.astro';
-
 interface Props {
   /** Unique id; also used to label the section for assistive technology. */
   id: string;
+  /** The visible heading. */
   label: string;
-  number?: string;
+  /** Decorative number shown above the heading, e.g. "01". */
+  number?: string | undefined;
+  tone?: 'dark' | 'sheet';
 }
 
-const { id, label, number } = Astro.props;
+const { id, label, number, tone = 'dark' } = Astro.props;
 const labelId = `${id}-label`;
 ---
 
-<section
-  id={id}
-  aria-labelledby={labelId}
-  class="grid gap-y-6 border-t border-rule py-12 md:py-16 lg:grid-cols-12 lg:gap-x-8"
->
-  <SectionLabel id={labelId} number={number} class="lg:col-span-3 lg:pt-1">
-    {label}
-  </SectionLabel>
-  <div class="min-w-0 lg:col-span-9">
-    <slot />
+<section id={id} aria-labelledby={labelId} class:list={[tone === 'sheet' && 'surface-sheet']}>
+  <div class="site-container editorial-grid py-20 md:py-28">
+    <div class="lg:col-span-4">
+      {number && (
+        <p aria-hidden="true" class="mb-4 flex items-center gap-3 label-meta text-accent">
+          {number}
+          <span class="h-px w-8 bg-accent"></span>
+        </p>
+      )}
+      <h2 id={labelId} class="text-h2">
+        {label}
+      </h2>
+    </div>
+    <div class="min-w-0 lg:col-span-7 lg:col-start-6">
+      <slot />
+    </div>
   </div>
 </section>

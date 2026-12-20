@@ -1,24 +1,20 @@
 ---
 /**
- * A section heading styled as a small monospace label, e.g. "01  FOCUS".
- * It is a real heading for screen readers; the number is decorative and hidden from them.
+ * A small monospace label, e.g. "01 / FOCUS". Used above section headings and as a quiet
+ * heading in its own right. The number is decorative and hidden from screen readers.
  */
 interface Props {
   id?: string;
-  /** Decorative number shown in the accent colour, e.g. "01". */
+  /** Decorative number shown before the label, e.g. "01". */
   number?: string | undefined;
   as?: 'h2' | 'h3' | 'p';
   class?: string;
 }
 
-const { id, number, as: Tag = 'h2', class: className } = Astro.props;
+const { id, number, as: Tag = 'p', class: className } = Astro.props;
 ---
 
-<Tag id={id} class:list={['label-meta text-muted', className]}>
-  {number && (
-    <span aria-hidden="true" class="mr-3 text-accent">
-      {number}
-    </span>
-  )}
+<Tag id={id} class:list={['label-meta font-normal text-accent', className]}>
+  {number && <span aria-hidden="true">{number}&nbsp;/&nbsp;</span>}
   <slot />
 </Tag>

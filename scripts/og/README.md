@@ -16,4 +16,4 @@ for locale in en vi; do
 done
 ```
 
-Check both images before committing: the fonts must have loaded (serif name, not Times).
+Check both images before committing: the fonts must have loaded (Bricolage Grotesque, not Arial).

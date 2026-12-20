@@ -21,8 +21,9 @@ const strings = t(locale);
   intro={strings['notFound.body']}
   indexable={false}
 >
-  <p class="py-12">
-    <a href={localizePath('/', locale)} class="inline-flex min-h-11 items-center">
+  <p class="site-container py-16 md:py-24">
+    <a href={localizePath('/', locale)} class="button button-primary">
+      <span aria-hidden="true">←</span>
       {strings['notFound.backHome']}
     </a>
   </p>

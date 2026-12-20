@@ -91,5 +91,5 @@ The code is released under the [MIT License](LICENSE). The site's written conten
 (including everything under `src/content/` and `public/og/`) are © Tan Pham,
 all rights reserved, and are not covered by the MIT License.
 
-The fonts Newsreader and Be Vietnam Pro are installed from npm (Fontsource) and served with the
+The fonts Bricolage Grotesque and Be Vietnam Pro are installed from npm (Fontsource) and served with the
 site under the [SIL Open Font License 1.1](https://openfontlicense.org/).

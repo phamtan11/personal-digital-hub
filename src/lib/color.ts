@@ -1,13 +1,8 @@
 /**
- * Colour helpers for the design tokens: WCAG 2 contrast ratios, and reading the
- * `light-dark()` tokens out of src/styles/global.css so tests and the style guide
- * check the real values rather than a copy.
+ * Colour helpers for the design tokens: WCAG 2 contrast ratios, and reading the tokens
+ * out of src/styles/global.css so tests and the style guide check the real values
+ * rather than a copy.
  */
-export interface ThemedColor {
-  light: string;
-  dark: string;
-}
-
 type Rgb = readonly [number, number, number];
 
 function parseHex(hex: string): Rgb {
@@ -34,20 +29,33 @@ export function contrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-const themedDeclaration =
-  /--color-([\w-]+):\s*light-dark\(\s*(#[0-9a-f]{3,6})\s*,\s*(#[0-9a-f]{3,6})\s*\)/gi;
+const declaration = /--color-([\w-]+):\s*(#[0-9a-f]{3,6})\s*;/gi;
 
-function collect(block: string): Record<string, ThemedColor> {
-  const colors: Record<string, ThemedColor> = {};
-  for (const [, name, light, dark] of block.matchAll(themedDeclaration)) {
-    if (name && light && dark) colors[name] = { light, dark };
+function collect(block: string): Record<string, string> {
+  const colors: Record<string, string> = {};
+  for (const [, name, value] of block.matchAll(declaration)) {
+    if (name && value) colors[name] = value;
   }
   return colors;
 }
 
-/** The `--color-*` tokens declared in the stylesheet's `@theme` block. */
-export function readThemeColors(css: string): Record<string, ThemedColor> {
-  const theme = /@theme\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
-  if (!theme) throw new Error('No @theme block found');
-  return collect(theme);
+function block(css: string, opening: RegExp, label: string): string {
+  const body = new RegExp(`${opening.source}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1];
+  if (!body) throw new Error(`No ${label} block found`);
+  return body;
+}
+
+export interface ColorTokens {
+  /** The `--color-*` tokens of the `@theme` block: the dark page. */
+  base: Record<string, string>;
+  /** The same tokens as redefined by the off-white `surface-sheet` band. */
+  sheet: Record<string, string>;
+}
+
+/** Reads the colour tokens of both surfaces from src/styles/global.css. */
+export function readColorTokens(css: string): ColorTokens {
+  return {
+    base: collect(block(css, /@theme/, '@theme')),
+    sheet: collect(block(css, /@utility surface-sheet/, '@utility surface-sheet')),
+  };
 }

@@ -1,7 +1,9 @@
 # Design system
 
-The site's look comes from typography, hairline rules and precise metadata, not from imagery:
-an editorial notebook crossed with an engineering datasheet. Everything here is plain CSS
+**Editorial Tech.** A dark navy page with warm off-white type, one restrained amber accent, a
+distinctive grotesque for headlines and an asymmetric 12-column editorial grid. Long reading
+moves onto off-white "sheets". The one graphic is an abstract data-flow drawing on the home page;
+everything else comes from typography, hairlines and metadata. Everything here is plain CSS
 compiled by Tailwind into one external stylesheet. There is no JavaScript and there are no
 inline styles (see [architecture](architecture.md#security-model)).
 
@@ -9,79 +11,99 @@ inline styles (see [architecture](architecture.md#security-model)).
 deployments include the style guide too. Production builds never do, and `audit-dist.ts` fails
 if one does.
 
+**History.** Phase 2 shipped a light/dark serif design (Newsreader, ink-blue accent). It was
+replaced on 2026-12-20, before Phase 5, by this direction: dark only, muted amber over electric
+lime, Bricolage Grotesque over Newsreader. The navigation keeps "Notes" and the positioning keeps
+"·" as its separator.
+
 ## Files
 
-| File                                  | Contents                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `src/styles/global.css`               | Tokens (`@theme`), base element styles, utilities                                                         |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                               |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                       |
-| `src/styles/prose.css`                | Long-form typography (`.prose`), used by notes and text pages                                             |
-| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, Prose, ProfileLinks                                |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page heading), ProseLayout (Markdown body, then an `after` slot) |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                             |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`                                               |
+| File                                  | Contents                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)    |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                 |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                         |
+| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                          |
+| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks                     |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot) |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                               |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both surfaces                              |
 
 ## Colour
 
-Each token holds both themes with `light-dark()`. The page follows the system setting through
-`color-scheme: light dark`; there is no toggle. Tailwind's default palette is removed
-(`--color-*: initial`), so only these colours exist.
+The site is dark only (`color-scheme: dark`); there is no light theme and no toggle. Tailwind's
+default palette is removed (`--color-*: initial`), so only these colours exist.
 
-| Token          | Light     | Dark      | Use                                            |
-| -------------- | --------- | --------- | ---------------------------------------------- |
-| `paper`        | `#faf9f6` | `#141412` | Page background                                |
-| `paper-raised` | `#f1efe9` | `#1d1c1a` | Code blocks, quiet panels                      |
-| `ink`          | `#1c1b19` | `#e8e6e1` | Text                                           |
-| `muted`        | `#5f5c55` | `#a8a49b` | Secondary text, metadata                       |
-| `rule`         | `#e2dfd7` | `#33312d` | Hairlines and borders                          |
-| `accent`       | `#1f4e79` | `#8cb4dc` | Links, focus ring, small marks only (ink blue) |
+Off-white **sheets** (the `surface-sheet` utility) carry long reading: the body of About, Now
+and Contact, and the principles band on the home page. A sheet redefines the same tokens, so a
+component placed on it (prose, labels, links, buttons, the focus ring) switches to the light
+values without any extra classes.
+
+| Token          | Page (dark) | Sheet     | Use                                                    |
+| -------------- | ----------- | --------- | ------------------------------------------------------ |
+| `paper`        | `#0e1726`   | `#f3efe6` | Background                                             |
+| `paper-raised` | `#142036`   | `#e9e3d6` | Code blocks, panels                                    |
+| `ink`          | `#f3efe6`   | `#0e1726` | Headings, strong text, buttons                         |
+| `ink-soft`     | `#d3d9e3`   | `#1c2433` | Body text                                              |
+| `muted`        | `#9aa6b8`   | `#55606f` | Secondary text, metadata                               |
+| `rule`         | `#2a3a55`   | `#cfc8b8` | Decorative hairlines                                   |
+| `rule-strong`  | `#60749a`   | `#857c6a` | Borders that identify a control (secondary button)     |
+| `accent`       | `#e0a852`   | `#8a5410` | Muted amber: primary button, links, focus, small marks |
+| `on-accent`    | `#0e1726`   | `#f3efe6` | Text on an accent fill                                 |
+| `grid`         | `#19253a`   | —         | Decorative: blueprint grid behind page headers         |
+| `shade`        | `#1f2c44`   | —         | Decorative: footer wordmark (drawn as SVG)             |
 
 Contrast (WCAG 2) on `paper` / `paper-raised`:
 
-| Text colour | Light         | Dark          |
-| ----------- | ------------- | ------------- |
-| `ink`       | 16.3 / 15.0:1 | 14.8 / 13.7:1 |
-| `muted`     | 6.3 / 5.8:1   | 7.4 / 6.9:1   |
-| `accent`    | 8.2 / 7.5:1   | 8.5 / 7.9:1   |
+| Colour        | Page          | Sheet         |
+| ------------- | ------------- | ------------- |
+| `ink`         | 15.6 / 14.2:1 | 15.6 / 14.1:1 |
+| `ink-soft`    | 12.7 / 11.5:1 | 13.6 / 12.2:1 |
+| `muted`       | 7.3 / 6.6:1   | 5.6 / 5.0:1   |
+| `accent`      | 8.5 / 7.7:1   | 5.5 / 4.9:1   |
+| `rule-strong` | 3.8 / 3.5:1   | 3.6 / 3.2:1   |
 
-Every text colour clears 4.5:1 on both backgrounds in both themes, so any of them can be used
-at any size. `npm test` enforces this from the values in `global.css`: at least 7:1 for `ink`
-and 4.5:1 for the rest. `rule` is decorative (about 1.3:1) and must never be the only thing
-that shows a boundary or a state.
+`npm test` enforces these from the values in `global.css`: at least 7:1 for `ink` and
+`ink-soft`, 4.5:1 for `muted`, `accent` and text on the accent, and 3:1 for `rule-strong`.
+`rule`, `grid` and `shade` are decorative and must never be the only thing that shows a
+boundary, a state or information.
 
 ### Accent
 
-Ink blue, on well under 5% of the surface: link underlines, the focus ring, the current page
-in the navigation, section numbers, the mark in the wordmark and the blockquote rule. Section
-02 of the style guide shows each use in both themes.
-
-It was chosen in Phase 2 over a cinnabar red (`#b0412e` / `#e58a6e`). Both were compared side
-by side in the style guide.
+Muted amber, on well under 5% of the surface: the primary button, link underlines, the focus
+ring, the current page in the navigation, section numbers, the mark in the wordmark, the
+separator in the positioning line and the highlighted edges of the hero graphic. Amber is
+never text on a sheet: sheets use the darker `#8a5410`.
 
 ## Typography
 
-| Role            | Family                               | Weights used                                |
-| --------------- | ------------------------------------ | ------------------------------------------- |
-| Headings        | Newsreader (variable serif, 200–800) | 400                                         |
-| Body, interface | Be Vietnam Pro                       | 400, 400 italic, 600 (`strong`, prose `h4`) |
-| Metadata, code  | System monospace (`ui-monospace`, …) | 400                                         |
+| Role            | Family                                       | Weights used                                      |
+| --------------- | -------------------------------------------- | ------------------------------------------------- |
+| Display, titles | Bricolage Grotesque (variable: weight, opsz) | 300 (numbers), 500, 600 (h3, buttons), 700, 800   |
+| Body, interface | Be Vietnam Pro                               | 400, 400 italic, 600 (prose `strong`, prose `h4`) |
+| Metadata, code  | System monospace (`ui-monospace`, …)         | 400                                               |
 
 Both web fonts are self-hosted from the Fontsource packages under the SIL Open Font License
-1.1, and both pass the Vietnamese glyph test (below).
+1.1, and both pass the Vietnamese glyph test (below). Bricolage Grotesque is loaded with its
+optical-size axis (12–96), so large titles automatically get its tighter display cut and small
+headings its sturdier text cut.
 
-Sizes are fluid (`clamp()`): they grow from a 360 px wide window up to about 1400 px.
+Sizes are fluid (`clamp()`): they grow from a 360 px wide window up to about 1440 px.
 
-| Utility        | Range      | Line height | Use                        |
-| -------------- | ---------- | ----------- | -------------------------- |
-| `text-display` | 44 → 80 px | 1.04        | Name on the home page      |
-| `text-h1`      | 36 → 56 px | 1.1         | Page titles                |
-| `text-h2`      | 26 → 36 px | 1.2         | Section headings           |
-| `text-h3`      | 20 → 24 px | 1.3         | Sub-headings               |
-| `text-lead`    | 19 → 22 px | 1.5         | Introductions              |
-| `text-body`    | 17 → 19 px | 1.65        | Default body text          |
-| `text-small`   | 15 px      | 1.5         | Navigation, captions       |
-| `text-meta`    | 13 px      | 1.4         | Labels (with `label-meta`) |
+| Utility        | Range       | Line height | Use                                      |
+| -------------- | ----------- | ----------- | ---------------------------------------- |
+| `text-display` | 68 → 136 px | 0.92        | Name on the home page, one word per line |
+| `text-h1`      | 48 → 100 px | 0.96        | Page titles                              |
+| `text-h2`      | 34 → 52 px  | 1.04        | Section headings                         |
+| `text-h3`      | 20 → 24 px  | 1.25        | Sub-headings, list titles                |
+| `text-tagline` | 21 → 30 px  | 1.25        | Positioning line, page introductions     |
+| `text-lead`    | 19 → 22 px  | 1.5         | Introductions in the body face           |
+| `text-body`    | 17 → 19 px  | 1.65        | Default body text                        |
+| `text-small`   | 15 px       | 1.5         | Navigation, captions                     |
+| `text-meta`    | 13 px       | 1.4         | Labels (with `label-meta`)               |
+
+Headings inside `.prose-editorial` use a step between `h3` and `h2` (26 → 36 px), because they
+sit in a narrow column.
 
 Tailwind builds utilities only from the markup folders listed with `@source` in `global.css`.
 Scanning every file would turn ordinary words in scripts and data (`table`, `filter`) into CSS.
@@ -100,11 +122,13 @@ adjacent lines never touch. Headings use `text-wrap: balance`, and paragraphs us
 - **First view.** For plain text, English pages download 3 files and Vietnamese pages 4. The
   budget is 4. English pages also need the sans vietnamese file, for "Tiếng Việt" in the
   language switcher.
+- **Every display weight is free.** Bricolage Grotesque is one variable file per subset, so
+  buttons and sub-headings use it for their semibold instead of Be Vietnam Pro 600.
 - **Emphasis costs extra, only where used.** Italic (`*text*`) and semibold (`**text**`, prose
-  `h4`) are real faces, each one more file on English pages and two on Vietnamese pages (about
-  21 KB + 12 KB). A Vietnamese page using both downloads 8 files. Browser-synthesised bold would
-  cost nothing but smears stacked diacritics.
-- **Preloads.** BaseLayout preloads the latin serif and sans files on every page, and the
+  `h4`) in body text are real faces, each one more file on English pages and two on Vietnamese
+  pages (about 21 KB + 12 KB). A Vietnamese page using both downloads 8 files.
+  Browser-synthesised bold would cost nothing but smears stacked diacritics.
+- **Preloads.** BaseLayout preloads the latin display and sans files on every page, and the
   vietnamese files too on Vietnamese pages. The audit checks that every preloaded font is one
   the stylesheet uses; otherwise the browser would download it twice.
 - **`font-display: swap`**, with the fallbacks below.
@@ -112,44 +136,67 @@ adjacent lines never touch. Headings use `text-wrap: balance`, and paragraphs us
 ### Fallback fonts
 
 While a web font loads, text is drawn in a local font adjusted to the same metrics, so lines
-wrap identically and the swap causes no visible layout shift:
+wrap the same way and the swap causes little or no visible layout shift:
 
-| Fallback for       | Local font           | `size-adjust` | `ascent-override` | `descent-override` |
-| ------------------ | -------------------- | ------------- | ----------------- | ------------------ |
-| Newsreader 400     | Times New Roman      | 105.03%       | 70.46%            | 24.76%             |
-| Newsreader 600     | Times New Roman Bold | 103.45%       | 71.53%            | 25.13%             |
-| Be Vietnam Pro 400 | Arial                | 108.83%       | 91.89%            | 23.89%             |
-| Be Vietnam Pro 600 | Arial Bold           | 103.18%       | 96.91%            | 25.20%             |
+| Fallback for                | Local font | `size-adjust` | `ascent-override` | `descent-override` |
+| --------------------------- | ---------- | ------------- | ----------------- | ------------------ |
+| Bricolage Grotesque 100–500 | Arial      | 97.26%        | 96.39%            | 27.85%             |
+| Bricolage Grotesque 600–900 | Arial Bold | 96.17%        | 97.48%            | 28.16%             |
+| Be Vietnam Pro 400          | Arial      | 108.83%       | 91.89%            | 23.89%             |
+| Be Vietnam Pro 600          | Arial Bold | 103.18%       | 96.91%            | 25.20%             |
 
 **How they were measured.** In headless Chrome, a mixed English and Vietnamese sample was
-drawn at 100 px in the web font and in the local font:
+drawn in the web font and in the local font, at 100 px for Be Vietnam Pro and at 48 px for
+Bricolage Grotesque:
 
 - `size-adjust` is the ratio of their canvas text widths;
 - the overrides come from the web font's ascent and descent, divided by `size-adjust`.
 
-Re-measure when a font package's major version changes. Georgia was rejected as the serif
-fallback: its bold is 14% wider than Newsreader 600.
+Bricolage Grotesque's optical size changes its widths with the font size (about 99% of Arial at
+32 px, 90% at 100 px), so one fallback can only match one size; 48 px is the middle of the
+heading scale. Re-measure when a font package's major version changes.
 
 ## Layout
 
-- **Containers.** `site-container` is 70 rem (1120 px) wide, with 1.5 rem side padding (2 rem
-  from 640 px). `max-w-prose` is 40 rem, about 70 characters of body text.
-- **Sections.** `Section` draws a hairline above each section. From 1024 px, its label (e.g.
-  `01 FOCUS`) sits in the left margin (columns 1–3 of 12) and the content in columns 4–12. Below
-  that width, the label sits above the content.
-- **Header.** One row on desktop. On mobile, the wordmark and language switcher share the first
-  row and the navigation wraps onto a second. There is no hamburger menu (it would need
-  JavaScript). Navigation items appear only once their page exists (`visibleNavItems` in
-  `src/lib/navigation.ts`, fed by `src/data/content.ts`).
-- **Footer.** A colophon: copyright, "views are my own", build date, commit link and source link.
-  The two lines sit side by side from 1024 px; below that they stack, so neither wraps.
+- **Containers.** `site-container` is 80 rem (1280 px) wide, with 1.25 rem side padding (2 rem
+  from 640 px, 3 rem from 1280 px). `max-w-prose` is 40 rem, about 70 characters of body text.
+  `<main>` is full width: each band (page header, section, sheet) places its own container, so
+  backgrounds run edge to edge.
+- **Editorial grid.** `editorial-grid` is one column below 1024 px and 12 columns from there.
+  Sections put their number and heading in columns 1–4 and the content in 6–12. Page headers put
+  the title in columns 1–6 and the introduction in 7–12, aligned to the bottom.
+- **Page header.** A band with the blueprint grid texture (`texture-grid`, pure CSS gradients),
+  hairlines above and below.
+- **Editorial prose.** `.prose-editorial` lays out Markdown pages on the same grid without any
+  extra markup: each `h2` goes left, the blocks after it go right, and lists become rows
+  separated by hairlines. `ProfileLinks` reuses it, so the Contact profiles line up with the
+  Markdown above.
+- **Home.** A hero with the name in two lines, the positioning, the role line, the introduction
+  and two buttons, beside the hero graphic (above it on small screens). Then Focus (two columns
+  of hairline items), What I believe (on a sheet, large numbers) and Now. Featured projects join
+  in Phase 5, as panels with a motif and a status label, once the projects collection has real
+  entries.
+- **Hero graphic.** `HeroGraphic.astro`: an abstract flow from sources to one outcome, inline
+  SVG coloured by token classes. A wide strip below 1024 px and a tall drawing from 1024 px. The
+  amber edges move slowly (`animate-flow`). It is decorative and hidden from assistive
+  technology.
+- **Header.** One row on desktop: wordmark, navigation, then the language switch as an outlined
+  button. On mobile, the wordmark and language switcher share the first row and the navigation
+  wraps onto a second. There is no hamburger menu (it would need JavaScript). Navigation items
+  appear only once their page exists (`visibleNavItems` in `src/lib/navigation.ts`, fed by
+  `src/data/content.ts`).
+- **Footer.** A large, quiet TANPK wordmark (SVG, decorative), then the colophon: copyright,
+  "views are my own", profile links, build date, commit link and source link. The two lines sit
+  side by side from 1024 px; below that they stack.
 
 ## Interaction and accessibility
 
 - **Focus.** Every focusable element gets a 2 px accent outline, 3 px from the element, on
   `:focus-visible`.
 - **Skip link.** "Skip to content" is the first focusable element on every page. It becomes
-  visible when focused and moves focus to `<main>`.
+  visible (amber fill) when focused and moves focus to `<main>`.
+- **Buttons.** Links styled as blocks, at least 48 px tall. Primary: amber fill with navy text.
+  Secondary: outlined with `rule-strong` (3:1). On hover, both turn to `ink`.
 - **Target size.** Navigation and language links are at least 44 px tall. Other standalone
   links are at least 24 px. Inline links in running text are exempt (WCAG 2.5.8).
 - **Code blocks** scroll horizontally and carry `tabindex="0"`, so keyboard users can scroll
@@ -158,26 +205,27 @@ fallback: its bold is 14% wider than Newsreader 600.
   function names semibold, everything else ink.
 - **Separators.** Inline " · " separators are preceded by a no-break space, so a line never
   starts with "·".
-- **Motion.** Links animate their underline. Page navigations cross-fade through
-  `@view-transition`, without JavaScript. Both are disabled under `prefers-reduced-motion`.
+- **Motion.** Links animate their underline, buttons their colour, and the hero graphic its amber
+  edges. Page navigations cross-fade through `@view-transition`, without JavaScript. All motion
+  stops under `prefers-reduced-motion`.
 - **Status** is always written out in text, never shown by colour alone.
 
 ## Checks
 
 Automated, on every pull request:
 
-- **Contrast:** `tests/design-tokens.test.ts`.
-- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 5.5 KB today), that
-  every `url()` in the CSS exists, and that font preloads are valid.
+- **Contrast:** `tests/design-tokens.test.ts`, for the page and the sheet.
+- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 6 KB today), that every
+  `url()` in the CSS exists, and that font preloads are valid.
 - **Templates:** ESLint accessibility rules.
 
 Manual, before merging a design change. Use the style guide plus the changed pages, at 360, 768,
-1280 and 1920 px, in light and dark:
+1280 and 1920 px:
 
 - **Overflow:** no horizontal scrolling.
 - **axe:** no violations.
 - **Keyboard:** a walk-through with the skip link and a visible focus ring everywhere.
 - **Fonts:** files downloaded on first view stay within budget.
 - **Glyphs:** the Vietnamese glyph test renders every character in the web font itself. Chrome
-  DevTools → Elements → Computed → "Rendered Fonts" must list only Newsreader or Be Vietnam
-  Pro, never a system font.
+  DevTools → Elements → Computed → "Rendered Fonts" must list only Bricolage Grotesque or Be
+  Vietnam Pro, never a system font.
