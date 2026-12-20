@@ -1,7 +1,8 @@
 ---
 /**
- * Links to this page in every other language, labelled with that language's own name.
- * Where a translation is missing, the link goes to that language's section index instead
+ * The language switch: a segmented EN | VI control. The current language is marked; each
+ * other language links to this page in that language, named in that language for
+ * assistive technology. Where a translation is missing, the link goes to that language's section index instead
  * (docs/adr/0002-i18n-url-scheme.md), and says so to assistive technology.
  */
 import type { Locale } from '../i18n/config.ts';
@@ -22,28 +23,57 @@ interface Props extends Translation {
   locale: Locale;
   /** Appended to the landmark label, so example copies in the style guide stay distinguishable. */
   labelSuffix?: string;
+  /**
+   * Names the current-language mark for view transitions, so it slides to its new place
+   * when the page switches language. Only one element per page may carry the name, so the
+   * style guide's example copies leave it off.
+   */
+  animate?: boolean;
 }
 
-const { locale, path, available, fallbackPath, labelSuffix = '' } = Astro.props;
-const links = locales
-  .filter((target) => target !== locale)
-  .map((target) => ({ target, ...switchTarget(path, target, available, fallbackPath) }));
+const { locale, path, available, fallbackPath, labelSuffix = '', animate = false } = Astro.props;
+const items = locales.map((target) => ({
+  target,
+  ...switchTarget(path, target, available, fallbackPath),
+}));
+const pill =
+  'inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 font-mono text-meta tracking-[0.08em]';
 ---
 
+{/* A segmented EN | VI control: the current language is marked, the other is a link. */}
 <nav aria-label={`${t(locale)['nav.language']}${labelSuffix}`}>
-  <ul class="flex gap-4">
-    {links.map(({ target, href, translated }) => (
-      <li>
-        <a
-          href={href}
-          lang={target}
-          hreflang={target}
-          class="inline-flex min-h-11 items-center border border-rule-strong px-3.5 text-small text-ink no-underline hover:border-ink"
-        >
-          {localeNames[target]}
-          {!translated && <span class="sr-only">{` (${t(target)['translation.missing']})`}</span>}
-        </a>
-      </li>
-    ))}
+  <ul class="flex border border-rule-strong">
+    {items.map(({ target, href, translated }) =>
+      target === locale ? (
+        <li>
+          <span
+            aria-current="true"
+            class:list={[
+              pill,
+              'bg-ink text-paper',
+              animate && '[view-transition-name:lang-current]',
+            ]}
+          >
+            <span aria-hidden="true">{target.toUpperCase()}</span>
+            <span class="sr-only">{localeNames[target]}</span>
+          </span>
+        </li>
+      ) : (
+        <li>
+          <a
+            href={href}
+            lang={target}
+            hreflang={target}
+            class:list={[pill, 'text-muted no-underline hover:text-ink']}
+          >
+            <span aria-hidden="true">{target.toUpperCase()}</span>
+            <span class="sr-only">
+              {localeNames[target]}
+              {!translated && ` (${t(target)['translation.missing']})`}
+            </span>
+          </a>
+        </li>
+      ),
+    )}
   </ul>
 </nav>

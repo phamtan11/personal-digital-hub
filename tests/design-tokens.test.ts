@@ -7,10 +7,15 @@ import { contrastRatio, readColorTokens } from '../src/lib/color.ts';
 const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const tokens = readColorTokens(css);
 const surfaces = ['base', 'sheet'] as const;
+const themes = ['light', 'dark'] as const;
 
-function token(surface: (typeof surfaces)[number], name: string): string {
-  // The sheet redefines every token it uses; anything else falls back to the base.
-  const color = tokens[surface][name] ?? tokens.base[name];
+function token(
+  surface: (typeof surfaces)[number],
+  theme: (typeof themes)[number],
+  name: string,
+): string {
+  // The sheet redefines the tokens it needs; anything else falls back to the page's value.
+  const color = tokens[surface][theme][name] ?? tokens.base[theme][name];
   assert.ok(color, `missing --color-${name}`);
   return color;
 }
@@ -26,7 +31,7 @@ describe('contrast ratio', () => {
 describe('design tokens', () => {
   it('the sheet redefines every colour that carries text or marks a boundary', () => {
     for (const name of ['paper', 'paper-raised', 'ink', 'ink-soft', 'muted', 'rule', 'accent']) {
-      assert.ok(tokens.sheet[name], `surface-sheet does not set --color-${name}`);
+      assert.ok(tokens.sheet.light[name], `surface-sheet does not set --color-${name}`);
     }
   });
 
@@ -41,17 +46,22 @@ describe('design tokens', () => {
     ['muted', 'paper-raised', 4.5],
     ['accent', 'paper', 4.5],
     ['accent', 'paper-raised', 4.5],
-    ['on-accent', 'accent', 4.5],
+    ['on-mark', 'mark', 4.5],
     ['rule-strong', 'paper', 3],
     ['rule-strong', 'paper-raised', 3],
   ];
 
-  for (const surface of surfaces) {
-    for (const [foreground, background, minimum] of pairs) {
-      it(`${foreground} on ${background} meets ${minimum}:1 on the ${surface} surface`, () => {
-        const ratio = contrastRatio(token(surface, foreground), token(surface, background));
-        assert.ok(ratio >= minimum, `${ratio.toFixed(2)}:1 is below ${minimum}:1`);
-      });
+  for (const theme of themes) {
+    for (const surface of surfaces) {
+      for (const [foreground, background, minimum] of pairs) {
+        it(`${foreground} on ${background} meets ${minimum}:1 (${theme} theme, ${surface})`, () => {
+          const ratio = contrastRatio(
+            token(surface, theme, foreground),
+            token(surface, theme, background),
+          );
+          assert.ok(ratio >= minimum, `${ratio.toFixed(2)}:1 is below ${minimum}:1`);
+        });
+      }
     }
   }
 });

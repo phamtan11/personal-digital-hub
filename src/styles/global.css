@@ -25,25 +25,29 @@
   --text-*: initial;
   --container-*: initial;
 
-  /* Colour. The site is dark only: a navy ground with off-white text. Light "sheet"
-     bands (the `surface-sheet` utility below) redefine these same tokens, so every
-     component works on both. Contrast is tested in tests/design-tokens.test.ts. */
-  --color-paper: #0e1726;
-  --color-paper-raised: #142036;
-  --color-ink: #f3efe6;
-  --color-ink-soft: #d3d9e3;
-  --color-muted: #9aa6b8;
+  /* Colour: light-dark(light theme, dark theme). The theme follows the system setting
+     unless the visitor picks one with the header toggle, which sets data-theme on <html>
+     (public/theme.js, docs/adr/0007-theme-toggle-script.md). Off-white "sheets" (the
+     `surface-sheet` utility below) redefine these tokens for long reading. Contrast is
+     tested in tests/design-tokens.test.ts for both themes and both surfaces. */
+  --color-paper: light-dark(#f3efe6, #0e1726);
+  --color-paper-raised: light-dark(#e9e3d6, #142036);
+  --color-ink: light-dark(#0e1726, #f3efe6);
+  --color-ink-soft: light-dark(#1c2433, #d3d9e3);
+  --color-muted: light-dark(#55606f, #9aa6b8);
   /* Decorative hairlines, and borders that identify a control (at least 3:1). */
-  --color-rule: #2a3a55;
-  --color-rule-strong: #60749a;
-  /* Muted amber. Used sparingly: the primary button, links, focus ring, current page,
-     section numbers, small marks and the moving edges of the hero graphic. */
-  --color-accent: #e0a852;
-  /* Text on an accent fill. */
-  --color-on-accent: #0e1726;
-  /* Decorative only: the blueprint grid behind page headers and the footer wordmark. */
-  --color-grid: #19253a;
-  --color-shade: #1f2c44;
+  --color-rule: light-dark(#cfc8b8, #2a3a55);
+  --color-rule-strong: light-dark(#857c6a, #60749a);
+  /* Accent as text and lines (links, focus ring, labels): dark amber on light, amber on dark. */
+  --color-accent: light-dark(#8a5410, #e0a852);
+  /* Accent as a fill (primary button, marks, hero graphic): amber in both themes, always
+     with navy text on it. */
+  --color-mark: #e0a852;
+  --color-on-mark: #0e1726;
+  /* Decorative only: the blueprint grid behind page headers, the hero glow and the footer
+     wordmark. */
+  --color-grid: light-dark(#e4ddcd, #19253a);
+  --color-shade: light-dark(#e2dac9, #1f2c44);
 
   --font-display:
     'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Arial Narrow', Arial, sans-serif;
@@ -77,11 +81,24 @@
   --container-site: 80rem;
   --container-prose: 40rem;
 
-  --animate-flow: flow 2.4s linear infinite;
+  /* Hero graphic: dashes drift left to right; the outcome node breathes. */
+  --animate-flow: flow 3.6s linear infinite;
+  --animate-pulse-ring: pulse-ring 3.2s ease-in-out infinite;
 
   @keyframes flow {
     to {
-      stroke-dashoffset: -32;
+      stroke-dashoffset: -48;
+    }
+  }
+
+  @keyframes pulse-ring {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+
+    50% {
+      opacity: 1;
     }
   }
 }
@@ -113,19 +130,18 @@
   }
 }
 
-/* An off-white band for reading. It swaps the colour tokens, so everything inside
-   (prose, labels, links, focus ring) takes the light values. */
+/* An off-white band for reading: cream on the dark theme, brighter paper on the light one.
+   It swaps the colour tokens, so everything inside (prose, labels, links, focus ring)
+   takes the light values. */
 @utility surface-sheet {
-  color-scheme: light;
-  --color-paper: #f3efe6;
-  --color-paper-raised: #e9e3d6;
+  --color-paper: light-dark(#fbfaf6, #f3efe6);
+  --color-paper-raised: #efeae0;
   --color-ink: #0e1726;
   --color-ink-soft: #1c2433;
   --color-muted: #55606f;
   --color-rule: #cfc8b8;
   --color-rule-strong: #857c6a;
   --color-accent: #8a5410;
-  --color-on-accent: #f3efe6;
   background-color: var(--color-paper);
   color: var(--color-ink-soft);
 }
@@ -139,6 +155,20 @@
   background-position: -1px -1px;
 }
 
+/* Fades a layer (the grid) out towards its edges, so header bands get depth. */
+@utility fade-edges {
+  mask-image: radial-gradient(ellipse 85% 80% at 62% 45%, #000 35%, transparent 100%);
+}
+
+/* A very soft amber light, placed behind the hero graphic. */
+@utility glow-mark {
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-mark) 9%, transparent),
+    transparent
+  );
+}
+
 /* Small uppercase monospace labels: section labels, dates, metadata. */
 @utility label-meta {
   font-family: var(--font-mono);
@@ -148,7 +178,8 @@
   text-transform: uppercase;
 }
 
-/* Buttons are links styled as an outlined block; `button-primary` fills it with the accent. */
+/* Buttons are links styled as an outlined block; `button-primary` fills it with amber.
+   An arrow inside (class `button-arrow`) slides on hover. */
 @utility button {
   display: inline-flex;
   min-height: 3rem;
@@ -169,13 +200,14 @@
 
   &:hover {
     border-color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
   }
 }
 
 @utility button-primary {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  border-color: var(--color-mark);
+  background-color: var(--color-mark);
+  color: var(--color-on-mark);
 
   &:hover {
     border-color: var(--color-ink);
@@ -184,13 +216,63 @@
   }
 }
 
+@layer components {
+  .button-arrow {
+    transition: transform 200ms ease;
+  }
+
+  .button:hover .button-arrow {
+    transform: translateX(4px);
+  }
+
+  /* The theme toggle needs public/theme.js, which marks <html data-js> as it runs; without
+     JavaScript the button stays hidden and the theme follows the system setting. */
+  .theme-toggle {
+    display: none;
+  }
+
+  :root[data-js] .theme-toggle {
+    display: inline-flex;
+  }
+
+  /* The icon shows the theme you switch to: a moon on light pages, a sun on dark ones. */
+  .theme-icon-sun,
+  :root[data-theme='dark'] .theme-icon-moon {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .theme-icon-sun {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .theme-icon-moon {
+      display: none;
+    }
+
+    :root:not([data-theme='light']) .theme-icon-sun {
+      display: block;
+    }
+  }
+}
+
 @layer base {
   :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
     color-scheme: dark;
   }
 
   html {
     background-color: var(--color-paper);
+    /* A barely visible grain (public/grain.svg) gives flat backgrounds some material. */
+    background-image: url('/grain.svg');
     color: var(--color-ink-soft);
     font-family: var(--font-sans);
     text-size-adjust: 100%;
@@ -270,4 +352,25 @@
   @view-transition {
     navigation: auto;
   }
+
+  /* The header is its own layer, so it stays put while the page below cross-fades; the
+     current-language mark slides to its new place when switching EN ↔ VI. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
+  }
+
+  ::view-transition-group(lang-current) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* Used by the style guide to show both themes side by side. */
+.theme-light {
+  color-scheme: light;
+}
+
+.theme-dark {
+  color-scheme: dark;
 }

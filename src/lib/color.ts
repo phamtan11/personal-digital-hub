@@ -29,14 +29,26 @@ export function contrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-const declaration = /--color-([\w-]+):\s*(#[0-9a-f]{3,6})\s*;/gi;
+export type Theme = 'light' | 'dark';
+export type Palette = Record<Theme, Record<string, string>>;
 
-function collect(block: string): Record<string, string> {
-  const colors: Record<string, string> = {};
-  for (const [, name, value] of block.matchAll(declaration)) {
-    if (name && value) colors[name] = value;
+const hex = '#[0-9a-f]{3,6}';
+const declaration = new RegExp(
+  `--color-([\\w-]+):\\s*(?:(${hex})|light-dark\\(\\s*(${hex})\\s*,\\s*(${hex})\\s*\\))\\s*;`,
+  'gi',
+);
+
+function collect(block: string): Palette {
+  const palette: Palette = { light: {}, dark: {} };
+  for (const [, name, both, light, dark] of block.matchAll(declaration)) {
+    if (!name) continue;
+    const values = both ? [both, both] : [light, dark];
+    if (values[0] && values[1]) {
+      palette.light[name] = values[0];
+      palette.dark[name] = values[1];
+    }
   }
-  return colors;
+  return palette;
 }
 
 function block(css: string, opening: RegExp, label: string): string {
@@ -46,13 +58,16 @@ function block(css: string, opening: RegExp, label: string): string {
 }
 
 export interface ColorTokens {
-  /** The `--color-*` tokens of the `@theme` block: the dark page. */
-  base: Record<string, string>;
-  /** The same tokens as redefined by the off-white `surface-sheet` band. */
-  sheet: Record<string, string>;
+  /** The `--color-*` tokens of the `@theme` block: the page, per theme. */
+  base: Palette;
+  /** The tokens the off-white `surface-sheet` band redefines, per theme. */
+  sheet: Palette;
 }
 
-/** Reads the colour tokens of both surfaces from src/styles/global.css. */
+/**
+ * Reads the colour tokens from src/styles/global.css. Values are either one hex colour or
+ * `light-dark(light, dark)`.
+ */
 export function readColorTokens(css: string): ColorTokens {
   return {
     base: collect(block(css, /@theme/, '@theme')),

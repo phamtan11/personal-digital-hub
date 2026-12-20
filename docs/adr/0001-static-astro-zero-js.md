@@ -1,6 +1,7 @@
 # ADR 0001: Static Astro site with zero client-side JavaScript
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0007](0007-theme-toggle-script.md) (one 1 KB script for
+  the theme toggle)
 - **Date:** 2026-12-19
 
 ## Context

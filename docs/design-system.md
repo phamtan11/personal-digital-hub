@@ -1,20 +1,22 @@
 # Design system
 
-**Editorial Tech.** A dark navy page with warm off-white type, one restrained amber accent, a
-distinctive grotesque for headlines and an asymmetric 12-column editorial grid. Long reading
-moves onto off-white "sheets". The one graphic is an abstract data-flow drawing on the home page;
-everything else comes from typography, hairlines and metadata. Everything here is plain CSS
-compiled by Tailwind into one external stylesheet. There is no JavaScript and there are no
-inline styles (see [architecture](architecture.md#security-model)).
+**Editorial Tech.** Navy and warm off-white, one restrained amber accent, a distinctive
+grotesque for headlines and an asymmetric 12-column editorial grid, in a dark and a light theme.
+Long reading moves onto off-white "sheets". The one graphic is an abstract data-flow drawing on
+the home page; everything else comes from typography, hairlines and metadata. Everything here is
+plain CSS compiled by Tailwind into one external stylesheet, with no inline styles. The only
+script is the 1 KB theme toggle (see [architecture](architecture.md#security-model) and
+[ADR 0007](adr/0007-theme-toggle-script.md)).
 
 **See it:** run `npm run dev` and open <http://localhost:4321/styleguide/>. Cloudflare preview
 deployments include the style guide too. Production builds never do, and `audit-dist.ts` fails
 if one does.
 
-**History.** Phase 2 shipped a light/dark serif design (Newsreader, ink-blue accent). It was
-replaced on 2026-12-20, before Phase 5, by this direction: dark only, muted amber over electric
-lime, Bricolage Grotesque over Newsreader. The navigation keeps "Notes" and the positioning keeps
-"·" as its separator.
+**History.** Phase 2 shipped a light/dark serif design (Newsreader, ink-blue accent). On
+2026-12-20, before Phase 5, it was replaced by this direction: muted amber over electric lime,
+Bricolage Grotesque over Newsreader, dark only at first. The same day a light theme and a toggle
+were added back (ADR 0007). The navigation keeps "Notes" and the positioning keeps "·" as its
+separator.
 
 ## Files
 
@@ -24,56 +26,63 @@ lime, Bricolage Grotesque over Newsreader. The navigation keeps "Notes" and the 
 | `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                 |
 | `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                         |
 | `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                          |
-| `src/components/`                     | Header, Footer, LanguageSwitch, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks                     |
+| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks        |
 | `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot) |
 | `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                               |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both surfaces                              |
+| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                          |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                   |
 
 ## Colour
 
-The site is dark only (`color-scheme: dark`); there is no light theme and no toggle. Tailwind's
-default palette is removed (`--color-*: initial`), so only these colours exist.
+Two themes. Each token holds both values with `light-dark(light, dark)`. Until the visitor
+chooses, the page follows the system setting (`color-scheme: light dark`). The toggle in the
+header sets `data-theme="light"` or `"dark"` on `<html>`, which fixes `color-scheme` and
+therefore every token. Tailwind's default palette is removed (`--color-*: initial`), so only
+these colours exist.
 
 Off-white **sheets** (the `surface-sheet` utility) carry long reading: the body of About, Now
 and Contact, and the principles band on the home page. A sheet redefines the same tokens, so a
-component placed on it (prose, labels, links, buttons, the focus ring) switches to the light
-values without any extra classes.
+component placed on it (prose, labels, links, buttons, the focus ring) switches to the sheet
+values without any extra classes. Sheets are cream (`#f3efe6`) in the dark theme and a brighter
+paper (`#fbfaf6`) in the light theme, where the page itself is cream.
 
-| Token          | Page (dark) | Sheet     | Use                                                    |
-| -------------- | ----------- | --------- | ------------------------------------------------------ |
-| `paper`        | `#0e1726`   | `#f3efe6` | Background                                             |
-| `paper-raised` | `#142036`   | `#e9e3d6` | Code blocks, panels                                    |
-| `ink`          | `#f3efe6`   | `#0e1726` | Headings, strong text, buttons                         |
-| `ink-soft`     | `#d3d9e3`   | `#1c2433` | Body text                                              |
-| `muted`        | `#9aa6b8`   | `#55606f` | Secondary text, metadata                               |
-| `rule`         | `#2a3a55`   | `#cfc8b8` | Decorative hairlines                                   |
-| `rule-strong`  | `#60749a`   | `#857c6a` | Borders that identify a control (secondary button)     |
-| `accent`       | `#e0a852`   | `#8a5410` | Muted amber: primary button, links, focus, small marks |
-| `on-accent`    | `#0e1726`   | `#f3efe6` | Text on an accent fill                                 |
-| `grid`         | `#19253a`   | —         | Decorative: blueprint grid behind page headers         |
-| `shade`        | `#1f2c44`   | —         | Decorative: footer wordmark (drawn as SVG)             |
+| Token          | Light     | Dark      | Sheet (both themes)   | Use                                                   |
+| -------------- | --------- | --------- | --------------------- | ----------------------------------------------------- |
+| `paper`        | `#f3efe6` | `#0e1726` | `#fbfaf6` / `#f3efe6` | Background                                            |
+| `paper-raised` | `#e9e3d6` | `#142036` | `#efeae0`             | Code blocks, panels                                   |
+| `ink`          | `#0e1726` | `#f3efe6` | `#0e1726`             | Headings, strong text, buttons                        |
+| `ink-soft`     | `#1c2433` | `#d3d9e3` | `#1c2433`             | Body text                                             |
+| `muted`        | `#55606f` | `#9aa6b8` | `#55606f`             | Secondary text, metadata                              |
+| `rule`         | `#cfc8b8` | `#2a3a55` | `#cfc8b8`             | Decorative hairlines                                  |
+| `rule-strong`  | `#857c6a` | `#60749a` | `#857c6a`             | Borders that identify a control (secondary button)    |
+| `accent`       | `#8a5410` | `#e0a852` | `#8a5410`             | Accent as text and lines: links, focus, labels        |
+| `mark`         | `#e0a852` | `#e0a852` | —                     | Accent as a fill: primary button, marks, hero graphic |
+| `on-mark`      | `#0e1726` | `#0e1726` | —                     | Text on a `mark` fill                                 |
+| `grid`         | `#e4ddcd` | `#19253a` | —                     | Decorative: blueprint grid behind page headers        |
+| `shade`        | `#e2dac9` | `#1f2c44` | —                     | Decorative: footer wordmark (drawn as SVG)            |
 
 Contrast (WCAG 2) on `paper` / `paper-raised`:
 
-| Colour        | Page          | Sheet         |
-| ------------- | ------------- | ------------- |
-| `ink`         | 15.6 / 14.2:1 | 15.6 / 14.1:1 |
-| `ink-soft`    | 12.7 / 11.5:1 | 13.6 / 12.2:1 |
-| `muted`       | 7.3 / 6.6:1   | 5.6 / 5.0:1   |
-| `accent`      | 8.5 / 7.7:1   | 5.5 / 4.9:1   |
-| `rule-strong` | 3.8 / 3.5:1   | 3.6 / 3.2:1   |
+| Colour        | Dark page     | Dark sheet    | Light page    | Light sheet   |
+| ------------- | ------------- | ------------- | ------------- | ------------- |
+| `ink`         | 15.7 / 14.2:1 | 15.7 / 15.0:1 | 15.7 / 14.0:1 | 17.2 / 15.0:1 |
+| `ink-soft`    | 12.7 / 11.5:1 | 13.6 / 13.0:1 | 13.6 / 12.2:1 | 14.9 / 13.0:1 |
+| `muted`       | 7.3 / 6.6:1   | 5.6 / 5.3:1   | 5.6 / 5.0:1   | 6.1 / 5.3:1   |
+| `accent`      | 8.5 / 7.7:1   | 5.5 / 5.2:1   | 5.5 / 4.9:1   | 6.0 / 5.2:1   |
+| `rule-strong` | 3.8 / 3.5:1   | 3.6 / 3.4:1   | 3.6 / 3.2:1   | 4.0 / 3.4:1   |
 
-`npm test` enforces these from the values in `global.css`: at least 7:1 for `ink` and
-`ink-soft`, 4.5:1 for `muted`, `accent` and text on the accent, and 3:1 for `rule-strong`.
-`rule`, `grid` and `shade` are decorative and must never be the only thing that shows a
-boundary, a state or information.
+Navy on amber (`on-mark` on `mark`) is 8.5:1. `npm test` enforces all of these from the values
+in `global.css`, in both themes and on both surfaces: at least 7:1 for `ink` and `ink-soft`,
+4.5:1 for `muted`, `accent` and `on-mark`, and 3:1 for `rule-strong`. `rule`, `grid` and `shade`
+are decorative and must never be the only thing that shows a boundary, a state or information.
 
 ### Accent
 
-Muted amber, on well under 5% of the surface: the primary button, link underlines, the focus
-ring, the current page in the navigation, section numbers, the mark in the wordmark, the
-separator in the positioning line and the highlighted edges of the hero graphic. Amber is
-never text on a sheet: sheets use the darker `#8a5410`.
+Muted amber, on well under 5% of the surface. As a fill (`mark`, the same amber in both themes):
+the primary button, the skip link, the mark in the wordmark and the nodes of the hero graphic.
+As text and lines (`accent`): link underlines, the focus ring, the current page in the
+navigation, section numbers, the separator in the positioning line and the moving edges of the
+hero graphic. Bright amber is never text on a light background: there `accent` is `#8a5410`.
 
 ## Typography
 
@@ -166,23 +175,31 @@ heading scale. Re-measure when a font package's major version changes.
   Sections put their number and heading in columns 1–4 and the content in 6–12. Page headers put
   the title in columns 1–6 and the introduction in 7–12, aligned to the bottom.
 - **Page header.** A band with the blueprint grid texture (`texture-grid`, pure CSS gradients),
-  hairlines above and below.
+  faded towards its edges (`fade-edges`, a radial mask), hairlines above and below.
+- **Atmosphere.** A barely visible grain (`public/grain.svg`, an SVG noise tile at under 5%
+  opacity) on the page background, and a soft amber glow (`glow-mark`) behind the hero graphic.
+  Sheets cover the grain, so reading surfaces stay clean.
 - **Editorial prose.** `.prose-editorial` lays out Markdown pages on the same grid without any
   extra markup: each `h2` goes left, the blocks after it go right, and lists become rows
   separated by hairlines. `ProfileLinks` reuses it, so the Contact profiles line up with the
   Markdown above.
-- **Home.** A hero with the name in two lines, the positioning, the role line, the introduction
-  and two buttons, beside the hero graphic (above it on small screens). Then Focus (two columns
-  of hairline items), What I believe (on a sheet, large numbers) and Now. Featured projects join
+- **Home.** A hero with the name in two lines, the positioning, a short focus line ("Focused on
+  Finance & Banking domains."; the full role sentence stays in the metadata and on About), the
+  introduction and two buttons, beside the hero graphic. Below 1024 px the graphic follows the
+  buttons, so the text and both buttons fit the first screen. Below 768 px the positioning puts
+  each part on its own line and hides the "·", so it never hangs at a line end. Then Focus (two columns
+  of hairline items), What I believe (on a sheet, monospaced numbers) and Now. Featured projects join
   in Phase 5, as panels with a motif and a status label, once the projects collection has real
   entries.
 - **Hero graphic.** `HeroGraphic.astro`: an abstract flow from sources to one outcome, inline
-  SVG coloured by token classes. A wide strip below 1024 px and a tall drawing from 1024 px. The
-  amber edges move slowly (`animate-flow`). It is decorative and hidden from assistive
-  technology.
-- **Header.** One row on desktop: wordmark, navigation, then the language switch as an outlined
-  button. On mobile, the wordmark and language switcher share the first row and the navigation
-  wraps onto a second. There is no hamburger menu (it would need JavaScript). Navigation items
+  SVG coloured by token classes, with a label (Sources, Systems, Outcomes) under each tier. A
+  wide strip below 1024 px and a taller drawing from 1024 px. The amber dashes drift towards the
+  outcome (`animate-flow`) and its ring breathes (`animate-pulse-ring`). It is decorative and
+  hidden from assistive technology.
+- **Header.** One row on desktop: wordmark, navigation, then the language switch (a segmented
+  `EN | VI` control with the current language filled) and the theme toggle (a sun or moon icon,
+  showing the theme it switches to). On mobile, the wordmark and the two switches share the first
+  row and the navigation wraps onto a second. There is no hamburger menu. Navigation items
   appear only once their page exists (`visibleNavItems` in `src/lib/navigation.ts`, fed by
   `src/data/content.ts`).
 - **Footer.** A large, quiet TANPK wordmark (SVG, decorative), then the colophon: copyright,
@@ -195,8 +212,15 @@ heading scale. Re-measure when a font package's major version changes.
   `:focus-visible`.
 - **Skip link.** "Skip to content" is the first focusable element on every page. It becomes
   visible (amber fill) when focused and moves focus to `<main>`.
-- **Buttons.** Links styled as blocks, at least 48 px tall. Primary: amber fill with navy text.
-  Secondary: outlined with `rule-strong` (3:1). On hover, both turn to `ink`.
+- **Buttons.** Links styled as blocks, at least 48 px tall. Primary: amber fill with navy text;
+  on hover it turns `ink`. Secondary: outlined with `rule-strong` (3:1); on hover its border
+  turns `ink` over a faint tint. A trailing arrow (`button-arrow`) slides 4 px on hover.
+- **Theme toggle.** A real `<button>` with `aria-pressed` (pressed = dark) and a label ("Dark
+  theme" / "Giao diện tối"). `public/theme.js` remembers the choice in `localStorage` and applies
+  it before the first paint. Without JavaScript the button is hidden and the system setting
+  decides.
+- **Language switch.** The current language is plain text marked `aria-current`; the other is a
+  link named in its own language ("Tiếng Việt", "English") for assistive technology.
 - **Target size.** Navigation and language links are at least 44 px tall. Other standalone
   links are at least 24 px. Inline links in running text are exempt (WCAG 2.5.8).
 - **Code blocks** scroll horizontally and carry `tabindex="0"`, so keyboard users can scroll
@@ -205,22 +229,26 @@ heading scale. Re-measure when a font package's major version changes.
   function names semibold, everything else ink.
 - **Separators.** Inline " · " separators are preceded by a no-break space, so a line never
   starts with "·".
-- **Motion.** Links animate their underline, buttons their colour, and the hero graphic its amber
-  edges. Page navigations cross-fade through `@view-transition`, without JavaScript. All motion
-  stops under `prefers-reduced-motion`.
+- **Motion.** Links animate their underline, buttons their colour and arrow, and the hero graphic
+  its amber edges and outcome ring. Page navigations cross-fade through `@view-transition`,
+  without JavaScript: the header is its own layer and stays still, and when the language changes
+  the filled `EN | VI` mark slides to its new place. Switching theme cross-fades too, where the
+  browser supports view transitions. All motion stops under `prefers-reduced-motion`.
 - **Status** is always written out in text, never shown by colour alone.
 
 ## Checks
 
 Automated, on every pull request:
 
-- **Contrast:** `tests/design-tokens.test.ts`, for the page and the sheet.
-- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 6 KB today), that every
-  `url()` in the CSS exists, and that font preloads are valid.
+- **Contrast:** `tests/design-tokens.test.ts`, for both themes, on the page and the sheet.
+- **CSS:** `audit-dist.ts` checks the budget (20 KB gzip in total; about 7.5 KB today), that
+  every `url()` in the CSS exists, and that font preloads are valid.
+- **Script:** `audit-dist.ts` allows only `/theme.js` (1 KB gzip budget), loaded once per page
+  from `<head>`.
 - **Templates:** ESLint accessibility rules.
 
 Manual, before merging a design change. Use the style guide plus the changed pages, at 360, 768,
-1280 and 1920 px:
+1280 and 1920 px, in both themes:
 
 - **Overflow:** no horizontal scrolling.
 - **axe:** no violations.

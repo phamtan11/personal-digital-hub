@@ -21,4 +21,17 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // The theme toggle (ADR 0007): plain browser JavaScript, served as is from public/.
+    files: ['public/theme.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+        Element: 'readonly',
+      },
+    },
+  },
 ]);

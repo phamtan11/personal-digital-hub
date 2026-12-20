@@ -1,7 +1,7 @@
 ---
 /**
- * Living style guide: every token, type style and component in use, on both surfaces
- * (the dark page and the off-white sheet). Built only in dev and Cloudflare preview
+ * Living style guide: every token, type style and component in use, in both themes and on
+ * both surfaces (the page and the off-white sheet). Built only in dev and Cloudflare preview
  * deployments (src/integrations/styleguide.ts). Internal tool, so its copy is English-only.
  */
 import Header from '../components/Header.astro';
@@ -15,9 +15,22 @@ import { contrastRatio, readColorTokens } from '../lib/color.ts';
 import globalCss from '../styles/global.css?raw';
 
 const tokens = readColorTokens(globalCss);
-const surfaces = [
-  { id: 'base', title: 'Page (dark)', className: '' },
-  { id: 'sheet', title: 'Sheet (off-white band)', className: 'surface-sheet' },
+// Each panel forces one theme with color-scheme, so light-dark() tokens resolve inside it.
+const panels = [
+  { theme: 'dark', surface: 'base', title: 'Dark theme · page', className: 'theme-dark' },
+  {
+    theme: 'dark',
+    surface: 'sheet',
+    title: 'Dark theme · sheet',
+    className: 'theme-dark surface-sheet',
+  },
+  { theme: 'light', surface: 'base', title: 'Light theme · page', className: 'theme-light' },
+  {
+    theme: 'light',
+    surface: 'sheet',
+    title: 'Light theme · sheet',
+    className: 'theme-light surface-sheet',
+  },
 ] as const;
 
 function ratio(foreground: string, background: string): string {
@@ -71,26 +84,29 @@ const glyphSpecimens = [
   description="Design tokens, typography and components of tanpk.id.vn."
   indexable={false}
 >
-  <header class="texture-grid border-y border-rule">
-    <div class="site-container pt-16 pb-14 sm:pt-24">
+  <header class="relative border-y border-rule">
+    <div aria-hidden="true" class="absolute inset-0 texture-grid fade-edges"></div>
+    <div class="relative site-container pt-16 pb-14 sm:pt-24">
       <p class="label-meta text-accent">Internal · dev and preview builds only</p>
       <h1 class="mt-5 text-h1">Style guide</h1>
       <p class="mt-6 max-w-prose text-lead text-ink-soft">
-        Every token and component of the site. The site is dark only; off-white sheets carry long
-        reading and swap the colour tokens, so each component works on both.
+        Every token and component of the site. The theme follows the system setting until the
+        visitor uses the toggle in the header; off-white sheets carry long reading and swap the
+        colour tokens, so each component works everywhere.
       </p>
     </div>
   </header>
 
   <Section id="colour" number="01" label="Colour">
     <div class="grid gap-6 xl:grid-cols-2">
-      {surfaces.map((surface) => (
-        <div class={`${surface.className} border border-rule bg-paper p-5`}>
-          <p class="label-meta text-muted">{surface.title}</p>
+      {panels.map((panel) => (
+        <div class={`${panel.className} border border-rule bg-paper p-5 text-ink-soft`}>
+          <p class="label-meta text-muted">{panel.title}</p>
           <ul class="mt-4 grid gap-4">
             {swatches.map((swatch) => {
-              const value = tokens[surface.id][swatch.name] ?? tokens.base[swatch.name] ?? '';
-              const paper = tokens[surface.id].paper ?? '';
+              const palette = tokens[panel.surface][panel.theme];
+              const value = palette[swatch.name] ?? tokens.base[panel.theme][swatch.name] ?? '';
+              const paper = palette.paper ?? '';
               return (
                 <li class="grid grid-cols-[3rem_1fr] items-center gap-4">
                   <span class={`size-12 border border-rule ${swatch.className}`} />
@@ -109,10 +125,11 @@ const glyphSpecimens = [
       ))}
     </div>
     <p class="mt-6 max-w-prose text-small text-muted">
-      Accent: muted amber {tokens.base.accent} on the page, {tokens.sheet.accent} on sheets. Text on
-      an accent fill uses --color-on-accent (
-      {ratio(tokens.base['on-accent'] ?? '', tokens.base.accent ?? '')}). Decorative only:
-      --color-grid (header texture) and --color-shade (footer wordmark, drawn as SVG).
+      Accent as text and lines: {tokens.base.dark.accent} on dark, {tokens.base.light.accent} on
+      light and on sheets. Accent as a fill (--color-mark, {tokens.base.dark.mark}) is the same in
+      both themes, always with navy text (
+      {ratio(tokens.base.dark['on-mark'] ?? '', tokens.base.dark.mark ?? '')}). Decorative only:
+      --color-grid (header texture and hero) and --color-shade (footer wordmark, drawn as SVG).
     </p>
   </Section>
 
@@ -255,7 +272,7 @@ GROUP BY account_id;`}</code></pre>
       drawing from 1024px. The amber edges stop moving under reduced motion.
     </p>
     <div class="mt-6 max-w-[32rem]">
-      <HeroGraphic caption="Sources → systems → outcomes" />
+      <HeroGraphic labels={{ sources: 'Sources', systems: 'Systems', outcomes: 'Outcomes' }} />
     </div>
 
     <h3 class="mt-14 text-h3">Header</h3>

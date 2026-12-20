@@ -1,7 +1,8 @@
 # Response headers for Cloudflare Workers static assets. See docs/deployment.md and docs/adr/0001-static-astro-zero-js.md.
 #
-# The site ships no JavaScript and no inline styles (scripts/audit-dist.ts enforces this),
-# which is what allows such a strict Content-Security-Policy.
+# The site ships one small external script (/theme.js, the theme toggle: ADR 0007), no inline
+# scripts and no inline styles (scripts/audit-dist.ts enforces this), which is what allows
+# such a strict Content-Security-Policy.
 #
 # Strict-Transport-Security follows a ramp (docs/deployment.md): 1 day now, raised to
 # 6 months (15552000) once launch is stable. No includeSubDomains or preload in V1:
@@ -11,7 +12,7 @@
 # engines. Remove that line at launch (Phase 7). The workers.dev rule below stays forever.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
@@ -25,6 +26,10 @@
 # <account>.workers.dev). The public address is the custom domain.
 https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
+
+# Not content-hashed: browsers revalidate it on each visit (a 304 when unchanged).
+/theme.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Build assets have content hashes in their names, so they can be cached forever.
 /_astro/*
