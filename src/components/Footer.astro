@@ -1,10 +1,15 @@
 ---
-/** Site footer: ownership line and a colophon with the last update date, commit and source link. */
+/**
+ * Site footer: ownership line, links to the public profiles (and About, once it exists), and a
+ * colophon with the last update date, commit and source link.
+ */
 import type { Locale } from '../i18n/config.ts';
 import { formatDate, isoDate } from '../i18n/format.ts';
 import { t } from '../i18n/ui.ts';
+import { existingPaths } from '../data/content.ts';
+import { localizePath } from '../i18n/utils.ts';
 import { buildInfo } from '../lib/build-info.ts';
-import { repositoryUrl } from '../lib/site.ts';
+import { profiles, repositoryUrl } from '../lib/site.ts';
 
 interface Props {
   locale: Locale;
@@ -13,13 +18,36 @@ interface Props {
 const { locale } = Astro.props;
 const strings = t(locale);
 const { updatedAt, commit, shortCommit } = buildInfo;
+const hasAbout = (await existingPaths(locale)).has('/about/');
 ---
 
 <footer class="mt-24 border-t border-rule">
   <div class="site-container flex flex-col gap-3 py-10 text-small text-muted lg:flex-row lg:items-baseline lg:justify-between">
-    <p>
-      © {updatedAt.getFullYear()} {strings['site.name']}. {strings['footer.viewsOwn']}
-    </p>
+    <div>
+      <p>
+        © {updatedAt.getFullYear()} {strings['site.name']}. {strings['footer.viewsOwn']}
+      </p>
+      {(profiles.length > 0 || hasAbout) && (
+        <nav aria-label={strings['footer.links']}>
+          <ul class="mt-1 flex flex-wrap gap-x-5">
+            {profiles.map((profile) => (
+              <li>
+                <a href={profile.url} rel="me" class="inline-flex min-h-6 items-center">
+                  {profile.label}
+                </a>
+              </li>
+            ))}
+            {hasAbout && (
+              <li>
+                <a href={localizePath('/about/', locale)} class="inline-flex min-h-6 items-center">
+                  {strings['nav.about']}
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
+    </div>
     <p class="label-meta">
       {/* Spaces are explicit: Astro 7 drops whitespace that spans a line break (JSX rules).
           The no-break space keeps each "·" at the end of a line, never at the start. */}
