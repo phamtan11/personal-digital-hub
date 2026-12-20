@@ -51,6 +51,11 @@ the pull request. Preview builds include the style guide at `/styleguide/`: they
 host sends `X-Robots-Tag: noindex` (`public/_headers`), so they are never indexed. The free plan
 allows 100 previews per Worker: delete old previews after merging.
 
+**Known limitation (December 2026).** Previews (`wrangler preview`, an open beta) ignore
+`not_found_handling`: an unknown URL on a preview returns Cloudflare's plain `Not found`, not the
+site's 404 page. Wrangler does send the setting, and production applies it, so check 404 pages
+on production (or locally with `npm run preview:worker`).
+
 **Production.** A merge to `main` builds and deploys to
 `personal-digital-hub.<account>.workers.dev` (also `noindex`), and to `tanpk.id.vn` once the
 custom domain is attached.
