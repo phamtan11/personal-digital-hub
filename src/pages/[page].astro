@@ -1,0 +1,11 @@
+---
+import { corePagePaths } from '../data/content.ts';
+import CorePageView from '../views/CorePageView.astro';
+
+/** One route per core page (About, Now, Contact) that exists in this language. */
+export const getStaticPaths = () => corePagePaths('en');
+
+const { name } = Astro.props;
+---
+
+<CorePageView locale="en" name={name} />

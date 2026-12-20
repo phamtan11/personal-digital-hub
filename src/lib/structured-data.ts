@@ -8,7 +8,7 @@ import type { Locale } from '../i18n/config.ts';
 import { locales } from '../i18n/config.ts';
 import { isoDate } from '../i18n/format.ts';
 import { t } from '../i18n/ui.ts';
-import { profileUrls, siteUrl, wordmark } from './site.ts';
+import { profiles, siteUrl, wordmark } from './site.ts';
 
 type JsonLd = Record<string, unknown>;
 
@@ -32,7 +32,7 @@ export function person(locale: Locale): JsonLd {
     jobTitle: 'Engineering Manager',
     description: t(locale)['site.role'],
     url: `${siteUrl}/`,
-    ...(profileUrls.length > 0 && { sameAs: [...profileUrls] }),
+    ...(profiles.length > 0 && { sameAs: profiles.map((profile) => profile.url) }),
   };
 }
 
@@ -44,6 +44,18 @@ export function website(): JsonLd {
     url: `${siteUrl}/`,
     inLanguage: [...locales],
     author: { '@id': personId },
+  };
+}
+
+/** About page: a profile page about the site owner. */
+export function profilePage(locale: Locale, path: string): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: absolute(path),
+    inLanguage: locale,
+    mainEntity: person(locale),
+    isPartOf: { '@id': websiteId },
   };
 }
 

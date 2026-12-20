@@ -18,10 +18,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { isLocale, locales } from '../src/i18n/config.ts';
+import { corePageNames } from '../src/lib/content-schemas.ts';
 
 const contentDir = process.argv[2] ?? 'src/content';
 const NOW_MAX_AGE_DAYS = 90;
-const corePages = ['about', 'now', 'contact'];
+const corePages: readonly string[] = corePageNames;
 const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const errors: string[] = [];
 const warnings: string[] = [];

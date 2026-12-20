@@ -1,23 +1,23 @@
 ---
-/** A page whose body is long-form text: About, Now, notes. */
+/**
+ * A page whose body is long-form text: About, Now, Contact, notes.
+ * The default slot gets prose typography; the "after" slot sits below it,
+ * at the same measure, for components that bring their own styles.
+ */
+import type { ComponentProps } from 'astro/types';
 import Prose from '../components/Prose.astro';
-import type { Locale } from '../i18n/config.ts';
 import PageLayout from './PageLayout.astro';
 
-interface Props {
-  locale: Locale;
-  title: string;
-  description: string;
-  heading: string;
-  eyebrow?: string;
-  intro?: string;
-}
+type Props = ComponentProps<typeof PageLayout>;
 
 const props = Astro.props;
 ---
 
 <PageLayout {...props}>
-  <Prose class="py-12 md:py-16">
-    <slot />
-  </Prose>
+  <div class="py-12 md:py-16">
+    <Prose>
+      <slot />
+    </Prose>
+    <slot name="after" />
+  </div>
 </PageLayout>
