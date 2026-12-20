@@ -12,10 +12,13 @@ export interface Profile {
 }
 
 /**
- * Public profiles (GitHub, LinkedIn), listed on the Contact page and as `sameAs` in
- * structured data. Empty until Tan confirms the URLs: never guess a profile URL.
+ * Public profiles, confirmed by Tan on 2026-12-20. Listed on the Contact page and in the
+ * footer, and as `sameAs` in structured data. Never guess a profile URL.
  */
-export const profiles: readonly Profile[] = [];
+export const profiles: readonly Profile[] = [
+  { label: 'GitHub', url: 'https://github.com/phamtan11' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/tanpk16' },
+];
 
 /** Open Graph locale codes. */
 export const ogLocales = { en: 'en_GB', vi: 'vi_VN' } as const;
