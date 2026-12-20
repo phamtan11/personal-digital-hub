@@ -20,17 +20,17 @@ separator.
 
 ## Files
 
-| File                                  | Contents                                                                                                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)                                                     |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                                                                  |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                                                                          |
-| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                                                                           |
-| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks, ProjectRow, ProjectDatasheet, StatusBadge, StatusTrack |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot)                                                  |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                                                                                |
-| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                                                                           |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                                                                    |
+| File                                  | Contents                                                                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)                                                                 |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                                                                              |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                                                                                      |
+| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                                                                                       |
+| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks, ProjectPanel, ProjectMotif, ProjectSpecs, StatusBadge, StatusTrack |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot)                                                              |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                                                                                            |
+| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                                                                                       |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                                                                                |
 
 ## Colour
 
@@ -188,18 +188,38 @@ heading scale. Re-measure when a font package's major version changes.
   introduction and two buttons, beside the hero graphic. Below 1024 px the graphic follows the
   buttons, so the text and both buttons fit the first screen. Below 768 px the positioning puts
   each part on its own line and hides the "·", so it never hangs at a line end. Then Focus (two columns
-  of hairline items), Building (featured projects, as project rows, with an "All projects"
+  of hairline items), Building (featured projects, as project panels, with an "All projects"
   button), What I believe (on a sheet, monospaced numbers) and Now. Building appears only when a
   project is marked `featured`.
-- **Projects.** The index is a page header followed by full-width project rows, not a card
-  grid. A row (`ProjectRow.astro`) shows the status and start month, then the name (a link),
-  summary and stack. A container query lays it out: in a wide container (the index) the status
-  sits in columns 1–4 and the text in 6–12; in a narrow one (the home section) they stack.
-- **Project page.** The page header (eyebrow "Projects", name, summary, update date), then a
-  sheet laid out like About with `.prose-editorial`: Project facts (the datasheet), Problem,
-  Objectives, the optional Markdown body, Learnings and the disclaimers. Sections without
-  content are not rendered. The datasheet (`ProjectDatasheet.astro`) is a `<dl>` of hairline
-  rows: status with its track, start month, last update, stack, and public links.
+- **Project motif.** `ProjectMotif.astro` gives every project its own graphic: a path across
+  a 7 × 4 dot grid, one node per column, generated from the project's folder name
+  (`motifPath` in `src/lib/projects.ts`). It never changes between builds, and renaming the
+  folder changes it. The lit part (amber squares and drifting dashes) grows with the status:
+  about a third for Exploring, two thirds for In progress, all of it for Completed. Experimental
+  lights the whole path with short static dashes; Paused stops halfway, in muted grey. The
+  newest lit node has the breathing ring of the hero graphic. It is decorative and hidden from
+  assistive technology; the status is always written out next to it.
+- **Projects.** The index header adds a summary under the introduction: one bordered chip per
+  status in use, with its count. Below it, every project is a numbered panel
+  (`ProjectPanel.astro`) on `paper-raised`, full width rather than a card grid. The left part
+  holds the number ("01", mono, accent) and the motif on a faint grid; the right part the status,
+  the name (display, 28 → 40 px), the summary, the stack as bordered mono chips, the start and
+  update dates, and an arrow box. The name link stretches over the whole panel, so the panel is
+  one click target; keyboard focus rings the name. On hover the border strengthens, the motif
+  grows slightly and the arrow box fills amber. A container query places the two parts side by
+  side from 44 rem and stacks them below that, so the same panel fits the index and the home
+  section. A featured project keeps its number from the full list on the home page.
+- **Project page.** A header band like the hero: a trail ("Projects / 01", the link back in the
+  accent), the name as `text-h1`, the summary as a tagline and the public links as buttons
+  (the live app first and primary, then source code and documentation, each with "↗"). From
+  1024 px the motif sits on the right over the amber glow, with the progress track beneath it;
+  below that they follow the buttons. Then the spec strip (`ProjectSpecs.astro`): status,
+  start month, last update and stack as a `<dl>` of cells with hairlines, two columns on small
+  screens and four from 768 px. Then a sheet laid out like About with `.prose-editorial`:
+  Problem (set as a tagline with an accent rule), Objectives (numbered 01, 02… in the mono
+  accent, like What I believe), the optional Markdown body, Learnings, and the disclaimers as a
+  callout with an amber edge. A button leads back to all projects. Sections without content are
+  not rendered.
 - **Hero graphic.** `HeroGraphic.astro`: an abstract flow from sources to one outcome, inline
   SVG coloured by token classes, with a label (Sources, Systems, Outcomes) under each tier. A
   wide strip below 1024 px and a taller drawing from 1024 px. The amber dashes drift towards the
