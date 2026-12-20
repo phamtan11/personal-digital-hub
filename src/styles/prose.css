@@ -20,6 +20,11 @@
     margin-top: 0.75em;
   }
 
+  /* The container's padding already separates the first element from what precedes it. */
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
   .prose h2 {
     font-size: var(--text-h2);
     line-height: var(--text-h2--line-height);
@@ -92,6 +97,29 @@
     font-size: 0.875rem;
     line-height: 1.6;
     tab-size: 2;
+  }
+
+  /*
+   * Code highlighting. Prism marks tokens with classes at build time (see
+   * astro.config.mjs). Deliberately quiet: comments and punctuation recede,
+   * keywords and literals take the accent, everything else stays ink. Only
+   * existing text tokens are used, so contrast is covered by the token tests.
+   */
+  .prose pre .token:is(.comment, .prolog, .doctype, .cdata) {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  .prose pre .token:is(.punctuation, .operator) {
+    color: var(--color-muted);
+  }
+
+  .prose pre .token:is(.keyword, .atrule, .builtin, .important, .boolean, .number, .constant) {
+    color: var(--color-accent);
+  }
+
+  .prose pre .token:is(.function, .class-name) {
+    font-weight: 600;
   }
 
   .prose kbd {
