@@ -1,0 +1,83 @@
+---
+/**
+ * One project in a list (the projects index and the home page): a full-width panel with
+ * its number and motif, then status, name, summary, stack and dates. The whole panel is
+ * clickable through the name link, which stretches over it; keyboard focus rings the name. A container query puts the motif beside the text from
+ * 44rem and above it below that, so the same panel fits the index and the home section.
+ */
+import type { Project } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { formatDate, formatMonth, isoDate } from '../i18n/format.ts';
+import { t } from '../i18n/ui.ts';
+import { localizePath } from '../i18n/utils.ts';
+import ProjectMotif from './ProjectMotif.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  locale: Locale;
+  project: Project;
+  /** Position in the list, shown as "01". */
+  index: number;
+  /** Heading level of the project name: 2 on the index, 3 inside a home section. */
+  level?: 2 | 3;
+}
+
+const { locale, project, index, level = 2 } = Astro.props;
+const strings = t(locale);
+const { name, summary } = project.entry.data;
+const { meta } = project;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<li class="@container">
+  <article class="group relative grid border border-rule bg-paper-raised transition-colors duration-200 hover:border-rule-strong @min-[44rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div class="relative overflow-hidden border-b border-rule p-6 @min-[44rem]:border-r @min-[44rem]:border-b-0 @min-[44rem]:p-8">
+      <div aria-hidden="true" class="absolute inset-0 texture-grid opacity-60 fade-edges"></div>
+      <p
+        aria-hidden="true"
+        class="relative font-mono text-[2.5rem] leading-none text-accent tabular-nums"
+      >
+        {String(index + 1).padStart(2, '0')}
+      </p>
+      <ProjectMotif
+        slug={project.slug}
+        status={meta.status}
+        class="relative mt-8 max-w-[22rem] transition-transform duration-500 group-hover:scale-[1.03]"
+      />
+    </div>
+    <div class="flex flex-col p-6 @min-[44rem]:p-8">
+      <StatusBadge locale={locale} status={meta.status} />
+      <Heading class="mt-5 font-display text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-[1.05] font-bold tracking-tight">
+        <a
+          href={localizePath(`/projects/${project.slug}/`, locale)}
+          class="text-ink no-underline after:absolute after:inset-0 after:content-['']"
+        >
+          {name}
+        </a>
+      </Heading>
+      <p class="mt-4 max-w-prose text-ink-soft">{summary}</p>
+      {meta.stack.length > 0 && (
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label={strings['project.stack']}>
+          {meta.stack.map((item) => (
+            <li class="border border-rule px-2.5 py-1 font-mono text-meta text-ink-soft">{item}</li>
+          ))}
+        </ul>
+      )}
+      <div class="mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-8">
+        <p class="font-mono text-meta text-muted">
+          {strings['project.started']}{' '}
+          <time datetime={meta.startedAt}>{formatMonth(meta.startedAt, locale)}</time>
+          {'\u00a0· '}
+          {strings['project.updated']}{' '}
+          <time datetime={isoDate(meta.updatedAt)}>{formatDate(meta.updatedAt, locale)}</time>
+        </p>
+        <span
+          aria-hidden="true"
+          class="inline-flex size-11 items-center justify-center border border-rule-strong text-ink transition-colors duration-200 group-hover:border-mark group-hover:bg-mark group-hover:text-on-mark"
+        >
+          <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+        </span>
+      </div>
+    </div>
+  </article>
+</li>

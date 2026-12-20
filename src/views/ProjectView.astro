@@ -1,15 +1,21 @@
 ---
 /**
- * A project page (docs/plan-v1.md §4): header with the name and summary, then on a sheet the
- * datasheet, Problem, Objectives, the optional Markdown body (e.g. approach, what's next),
- * Learnings and the disclaimers. Sections without content are left out.
+ * A project page (docs/design-system.md, "Project page"): a header with the number, name,
+ * summary, public links, the project's motif and its progress track; a spec strip; then on a
+ * sheet the Problem (set large), numbered Objectives, the optional Markdown body, Learnings
+ * and the disclaimers. Sections without content are left out.
  */
 import { render } from 'astro:content';
-import ProjectDatasheet from '../components/ProjectDatasheet.astro';
+import ProjectMotif from '../components/ProjectMotif.astro';
+import ProjectSpecs from '../components/ProjectSpecs.astro';
+import Prose from '../components/Prose.astro';
+import StatusTrack from '../components/StatusTrack.astro';
 import { getProjects } from '../data/content.ts';
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
-import ProseLayout from '../layouts/ProseLayout.astro';
+import { localizePath } from '../i18n/utils.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projectLinks } from '../lib/projects.ts';
 
 interface Props {
   locale: Locale;
@@ -18,52 +24,120 @@ interface Props {
 
 const { locale, slug } = Astro.props;
 const strings = t(locale);
-const project = (await getProjects(locale)).find((candidate) => candidate.slug === slug);
+const projects = await getProjects(locale);
+const position = projects.findIndex((candidate) => candidate.slug === slug);
+const project = projects[position];
 if (!project) throw new Error(`Missing content: src/content/projects/${slug}/${locale}.md`);
 const { meta, entry } = project;
 const { name, summary, problem, objectives, learnings } = entry.data;
 const { Content } = await render(entry);
+const links = projectLinks(meta.links);
+const pad = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
-<ProseLayout
+<BaseLayout
   locale={locale}
   title={`${name} — ${strings['site.name']}`}
   description={summary}
-  eyebrow={strings['projects.title']}
-  heading={name}
-  intro={summary}
-  variant="editorial"
   fallbackPath="/projects/"
 >
-  <h2>{strings['project.facts']}</h2>
-  <ProjectDatasheet locale={locale} meta={meta} />
-  <h2>{strings['project.problem']}</h2>
-  <p>{problem}</p>
-  <h2>{strings['project.objectives']}</h2>
-  <ul>
-    {objectives.map((objective) => (
-      <li>{objective}</li>
-    ))}
-  </ul>
-  <Content />
-  {learnings && learnings.length > 0 && (
-    <>
-      <h2>{strings['project.learnings']}</h2>
-      <ul>
-        {learnings.map((learning) => (
-          <li>{learning}</li>
-        ))}
-      </ul>
-    </>
-  )}
-  {meta.disclaimers.length > 0 && (
-    <>
-      <h2>{strings['project.disclaimers']}</h2>
-      <ul>
-        {meta.disclaimers.map((disclaimer) => (
-          <li>{strings[`disclaimer.${disclaimer}`]}</li>
-        ))}
-      </ul>
-    </>
-  )}
-</ProseLayout>
+  <header class="relative overflow-hidden border-y border-rule">
+    <div aria-hidden="true" class="absolute inset-0 texture-grid fade-edges"></div>
+    <div class="relative site-container editorial-grid items-center gap-y-12 pt-14 pb-14 sm:pt-20 lg:py-24">
+      <div class="lg:col-span-7">
+        <p class="flex flex-wrap items-center gap-x-3 label-meta">
+          <a href={localizePath('/projects/', locale)} class="text-accent">
+            {strings['projects.title']}
+          </a>
+          <span aria-hidden="true" class="text-muted">
+            /
+          </span>
+          <span class="text-muted">
+            <span class="sr-only">{strings['project.number']}</span>
+            {pad(position)}
+          </span>
+        </p>
+        <h1 class="mt-5 text-h1">{name}</h1>
+        <p class="mt-6 max-w-[36rem] font-display text-tagline font-normal text-ink">{summary}</p>
+        {links.length > 0 && (
+          <p class="mt-10 flex flex-wrap gap-4">
+            {links.map((link, index) => (
+              <a href={link.url} class:list={['button', index === 0 && 'button-primary']}>
+                {strings[`project.link.${link.kind}`]}
+                <span aria-hidden="true" class="button-arrow">
+                  ↗
+                </span>
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8">
+        <div class="relative">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 -inset-y-12 glow-mark"
+          ></div>
+          <ProjectMotif slug={slug} status={meta.status} class="relative" />
+        </div>
+        <div class="relative mt-10">
+          <StatusTrack locale={locale} status={meta.status} />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <ProjectSpecs locale={locale} meta={meta} />
+
+  <div class="surface-sheet">
+    <div class="site-container py-16 md:py-24">
+      <Prose class="prose-editorial">
+        <h2>{strings['project.problem']}</h2>
+        <p class="border-l-2 border-accent pl-5 font-display text-tagline font-normal text-ink">
+          {problem}
+        </p>
+        <h2>{strings['project.objectives']}</h2>
+        <ol class="*:before:content-none">
+          {objectives.map((objective, index) => (
+            <li class="grid grid-cols-[3rem_1fr] gap-x-4 py-5 sm:grid-cols-[4rem_1fr]">
+              <span
+                aria-hidden="true"
+                class="font-mono text-[1.5rem] leading-none text-accent tabular-nums"
+              >
+                {pad(index)}
+              </span>
+              <span>{objective}</span>
+            </li>
+          ))}
+        </ol>
+        <Content />
+        {learnings && learnings.length > 0 && (
+          <>
+            <h2>{strings['project.learnings']}</h2>
+            <ul>
+              {learnings.map((learning) => (
+                <li>{learning}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {meta.disclaimers.length > 0 && (
+          <>
+            <h2>{strings['project.disclaimers']}</h2>
+            <div class="border border-l-4 border-rule border-l-mark bg-paper-raised p-5 sm:p-6">
+              {meta.disclaimers.map((disclaimer) => (
+                <p class="text-ink [&+&]:mt-3">{strings[`disclaimer.${disclaimer}`]}</p>
+              ))}
+            </div>
+          </>
+        )}
+      </Prose>
+      <p class="mt-16 lg:mt-24">
+        <a href={localizePath('/projects/', locale)} class="button">
+          <span aria-hidden="true">←</span>
+          {strings['projects.back']}
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

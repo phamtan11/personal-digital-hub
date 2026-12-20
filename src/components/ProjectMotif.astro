@@ -1,0 +1,103 @@
+---
+/**
+ * A project's signature graphic: a path across a dot grid, generated from the slug
+ * (`motifPath` in src/lib/projects.ts). The lit part of the path grows with the status, so
+ * the motif also hints at progress; the status is always written out next to it. Decorative
+ * and hidden from assistive technology. The amber dashes drift like the hero graphic's and
+ * stop under reduced motion.
+ */
+import type { ProjectStatus } from '../lib/content-schemas.ts';
+import { litNodes, motifPath } from '../lib/projects.ts';
+
+interface Props {
+  slug: string;
+  status: ProjectStatus;
+  class?: string | undefined;
+}
+
+const { slug, status, class: className } = Astro.props;
+const columns = 7;
+const rows = 4;
+const gap = 40;
+const pad = 20;
+const points = motifPath(slug, columns, rows).map(({ column, row }) => ({
+  x: pad + column * gap,
+  y: pad + row * gap,
+}));
+const lit = litNodes(status, points.length);
+const muted = status === 'paused';
+const dashed = status === 'experimental';
+const grid = Array.from({ length: columns * rows }, (_, index) => ({
+  x: pad + (index % columns) * gap,
+  y: pad + Math.floor(index / columns) * gap,
+}));
+const segment = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+  const middle = (from.x + to.x) / 2;
+  return `M${from.x} ${from.y}C${middle} ${from.y} ${middle} ${to.y} ${to.x} ${to.y}`;
+};
+const segments = points.slice(1).flatMap((to, index) => {
+  const from = points[index];
+  return from ? [{ d: segment(from, to), isLit: index + 1 < lit }] : [];
+});
+const last = points.at(-1);
+const head = points[lit - 1];
+---
+
+<svg
+  aria-hidden="true"
+  viewBox={`0 0 ${pad * 2 + (columns - 1) * gap} ${pad * 2 + (rows - 1) * gap}`}
+  class:list={['block h-auto w-full overflow-visible', className]}
+>
+  {grid.map((dot) => (
+    <circle cx={dot.x} cy={dot.y} r="1.5" class="fill-rule-strong" />
+  ))}
+  {segments.map(({ d, isLit }) => {
+    return (
+      <path
+        d={d}
+        class:list={[
+          'fill-none',
+          isLit
+            ? [
+                muted ? 'stroke-muted' : 'stroke-accent',
+                'stroke-[1.5]',
+                dashed
+                  ? '[stroke-dasharray:3_6]'
+                  : !muted && 'animate-flow [stroke-dasharray:10_14]',
+              ]
+            : 'stroke-rule stroke-[1.25] [stroke-dasharray:2_5]',
+        ]}
+      />
+    );
+  })}
+  {points.slice(0, lit).map((point) => (
+    <rect
+      x={point.x - 5}
+      y={point.y - 5}
+      width="10"
+      height="10"
+      class={muted ? 'fill-muted' : 'fill-mark'}
+    />
+  ))}
+  {points.slice(lit).map((point) => (
+    <circle cx={point.x} cy={point.y} r="5" class="fill-paper stroke-rule-strong stroke-[1.25]" />
+  ))}
+  {head && !muted && (
+    <rect
+      x={head.x - 11}
+      y={head.y - 11}
+      width="22"
+      height="22"
+      class="animate-pulse-ring fill-none stroke-accent"
+    />
+  )}
+  {last && lit < points.length && (
+    <rect
+      x={last.x - 8}
+      y={last.y - 8}
+      width="16"
+      height="16"
+      class="fill-none stroke-rule-strong stroke-[1.25]"
+    />
+  )}
+</svg>
