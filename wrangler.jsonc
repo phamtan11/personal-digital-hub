@@ -19,4 +19,7 @@
   // workers.dev host noindex; the public address is the custom domain.
   "workers_dev": true,
   "preview_urls": true,
+  // Required by `wrangler preview`, the preview command Workers Builds runs for branches other
+  // than main. Empty: assets and compatibility settings at the top level apply to previews too.
+  "previews": {},
 }
