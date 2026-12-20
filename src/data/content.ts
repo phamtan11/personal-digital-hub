@@ -10,9 +10,19 @@ import { locales } from '../i18n/config.ts';
 import type { Locale } from '../i18n/config.ts';
 import { corePageNames } from '../lib/content-schemas.ts';
 import type { CorePageName } from '../lib/content-schemas.ts';
+import { projectSlug, sortProjects } from '../lib/projects.ts';
 
 export type HomeData = CollectionEntry<'home'>['data'];
 export type CorePage = CollectionEntry<'pages'>;
+export type ProjectMeta = CollectionEntry<'projectMeta'>['data'];
+
+/** A project in one language: the shared facts plus that language's text. */
+export interface Project {
+  slug: string;
+  order: number;
+  meta: ProjectMeta;
+  entry: CollectionEntry<'projects'>;
+}
 
 /** The home page sections for a language, or undefined until they are written. */
 export async function getHome(locale: Locale): Promise<HomeData | undefined> {
@@ -55,7 +65,40 @@ export async function corePagePaths(locale: Locale) {
   return (await corePagesIn(locale)).map((name) => ({ params: { page: name }, props: { name } }));
 }
 
+/**
+ * The projects in a language, in list order. A project needs its meta.yaml and the text in
+ * that language (validate-content requires every language, so in practice all are present).
+ */
+export async function getProjects(locale: Locale): Promise<Project[]> {
+  const metas = new Map(
+    (await getCollection('projectMeta')).map((entry) => [projectSlug(entry.id), entry.data]),
+  );
+  const projects = (await getCollection('projects'))
+    .filter((entry) => entry.id.endsWith(`/${locale}`))
+    .flatMap((entry) => {
+      const slug = projectSlug(entry.id);
+      const meta = metas.get(slug);
+      return meta ? [{ slug, order: meta.order, meta, entry }] : [];
+    });
+  return sortProjects(projects);
+}
+
+/**
+ * getStaticPaths for the projects route of one language (src/pages/projects/[...slug].astro):
+ * the index at /projects/ plus one page per project, or nothing until a project exists.
+ */
+export async function projectPaths(locale: Locale) {
+  const projects = await getProjects(locale);
+  if (projects.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { slug: undefined } },
+    ...projects.map(({ slug }) => ({ params: { slug }, props: { slug } })),
+  ];
+}
+
 /** Locale-neutral paths of the pages that exist in a language, for the navigation. */
 export async function existingPaths(locale: Locale): Promise<Set<string>> {
-  return new Set((await corePagesIn(locale)).map((name) => `/${name}/`));
+  const paths = new Set((await corePagesIn(locale)).map((name) => `/${name}/`));
+  if ((await getProjects(locale)).length > 0) paths.add('/projects/');
+  return paths;
 }

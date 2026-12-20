@@ -1,13 +1,14 @@
 ---
 /**
- * Home page (docs/plan-v1.md §4): hero, then Focus, What I believe and Now. Each section
- * appears once its content exists; until src/content/home/<locale>.yaml exists, the hero
- * says the site is being built. Featured projects (Phase 5) and recent notes (Phase 6)
- * join here when those collections have content.
+ * Home page (docs/plan-v1.md §4): hero, then Focus, Building (featured projects), What I
+ * believe and Now. Each section appears once its content exists; until
+ * src/content/home/<locale>.yaml exists, the hero says the site is being built. Recent notes
+ * (Phase 6) join here when that collection has content.
  */
 import HeroGraphic from '../components/HeroGraphic.astro';
+import ProjectRow from '../components/ProjectRow.astro';
 import Section from '../components/Section.astro';
-import { corePagesIn, getCorePage, getHome } from '../data/content.ts';
+import { corePagesIn, getCorePage, getHome, getProjects } from '../data/content.ts';
 import type { Locale } from '../i18n/config.ts';
 import { formatDate, isoDate } from '../i18n/format.ts';
 import { t } from '../i18n/ui.ts';
@@ -24,6 +25,7 @@ const strings = t(locale);
 const home = await getHome(locale);
 const pages = new Set(await corePagesIn(locale));
 const now = pages.has('now') ? await getCorePage(locale, 'now') : undefined;
+const featured = (await getProjects(locale)).filter((project) => project.meta.featured);
 
 // The first available link is the primary button.
 const heroLinks = (
@@ -34,7 +36,12 @@ const heroLinks = (
 ).filter((link) => pages.has(link.page));
 
 // Section numbers count only the sections that are shown.
-const shown = [home && 'focus', home && 'principles', now && 'now'].filter(Boolean);
+const shown = [
+  home && 'focus',
+  featured.length > 0 && 'projects',
+  home && 'principles',
+  now && 'now',
+].filter(Boolean);
 const number = (id: string) => String(shown.indexOf(id) + 1).padStart(2, '0');
 const pad = (index: number) => String(index + 1).padStart(2, '0');
 ---
@@ -122,6 +129,24 @@ const pad = (index: number) => String(index + 1).padStart(2, '0');
           </li>
         ))}
       </ul>
+    </Section>
+  )}
+
+  {featured.length > 0 && (
+    <Section id="projects" number={number('projects')} label={strings['home.projects']}>
+      <ul>
+        {featured.map((project) => (
+          <ProjectRow locale={locale} project={project} level={3} />
+        ))}
+      </ul>
+      <p class="mt-10">
+        <a href={localizePath('/projects/', locale)} class="button">
+          {strings['home.projectsLink']}
+          <span aria-hidden="true" class="button-arrow">
+            →
+          </span>
+        </a>
+      </p>
     </Section>
   )}
 
