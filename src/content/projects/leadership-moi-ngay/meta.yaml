@@ -1,0 +1,9 @@
+status: in-progress
+featured: true
+order: 1
+startedAt: '2026-12'
+updatedAt: 2026-12-19
+stack: [HTML, CSS, JavaScript, localStorage, Python, GitHub Pages]
+links:
+  repo: https://github.com/phamtan11/leadership-moi-ngay
+  live: https://phamtan11.github.io/leadership-moi-ngay/
