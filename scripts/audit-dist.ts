@@ -25,6 +25,10 @@ const forbiddenJsonLdKeys = ['worksFor', 'affiliation', 'alumniOf'];
 /** Performance budget from docs/plan-v1.md §5: all CSS together, gzip-compressed. */
 const cssBudgetBytes = 20 * 1024;
 
+/** The only script allowed (docs/adr/0007-theme-toggle-script.md), and its gzip budget. */
+const themeScript = '/theme.js';
+const scriptBudgetBytes = 1024;
+
 function report(page: string, message: string): void {
   problems.push(`${page}: ${message}`);
 }
@@ -51,7 +55,14 @@ const files = listFiles(distDir);
 const htmlFiles = files.filter((file) => file.endsWith('.html'));
 
 for (const file of files.filter((candidate) => /\.(?:m?js|cjs)$/.test(candidate))) {
-  report(relative(distDir, file), 'JavaScript file shipped to the browser (budget is 0 KB)');
+  const path = `/${relative(distDir, file).split(sep).join('/')}`;
+  if (path !== themeScript) {
+    report(path, `JavaScript file shipped to the browser (only ${themeScript} is allowed)`);
+  } else {
+    const bytes = gzipSync(readFileSync(file)).length;
+    if (bytes > scriptBudgetBytes)
+      report(path, `${bytes} bytes gzip exceeds the ${scriptBudgetBytes}-byte budget`);
+  }
 }
 if (htmlFiles.length === 0) report(distDir, 'no HTML pages found');
 
@@ -133,11 +144,23 @@ for (const file of htmlFiles) {
     }
   }
 
-  // No JavaScript, no inline styles (the CSP in public/_headers depends on this)
-  for (const script of tags(html, 'script')) {
-    if (script.type !== 'application/ld+json')
-      report(page, 'contains a <script> (only JSON-LD is allowed)');
+  // Only JSON-LD and the theme script, which must be external and render-blocking in
+  // <head> so a saved theme applies before the first paint. No inline styles. The CSP in
+  // public/_headers (script-src 'self', style-src 'self') depends on this.
+  const scripts = tags(html, 'script');
+  for (const script of scripts) {
+    if (script.type === 'application/ld+json' || script.src === themeScript) continue;
+    report(page, `contains a <script> other than JSON-LD and ${themeScript}`);
   }
+  const head = /<head[\s>][\s\S]*?<\/head>/i.exec(html)?.[0] ?? '';
+  const themeTag = new RegExp(`<script src="${themeScript}"></script>`);
+  if (!themeTag.test(head))
+    report(
+      page,
+      `must load <script src="${themeScript}"></script> in <head>, without async or defer`,
+    );
+  if (scripts.filter((script) => script.src === themeScript).length > 1)
+    report(page, `loads ${themeScript} more than once`);
   if (/<style[\s>]/i.test(html)) report(page, 'contains an inline <style> element');
   if (/\sstyle="/i.test(html)) report(page, 'contains an inline style="" attribute');
 

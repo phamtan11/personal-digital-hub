@@ -24,14 +24,14 @@ const hasAbout = (await existingPaths(locale)).has('/about/');
 
 <footer class="border-t border-rule">
   {/* Drawn as SVG: a decorative graphic, deliberately quieter than any text on the page. */}
-  <div aria-hidden="true" class="site-container pt-12">
+  <div aria-hidden="true" class="site-container pt-10">
     <svg viewBox="0 0 384 88" class="h-auto w-[min(100%,24rem)] overflow-visible select-none">
       <text x="0" y="86" font-size="128" class="fill-shade font-display font-extrabold">
         {wordmark}
       </text>
     </svg>
   </div>
-  <div class="site-container flex flex-col gap-3 pt-6 pb-12 text-small text-muted lg:flex-row lg:items-baseline lg:justify-between">
+  <div class="site-container flex flex-col gap-3 pt-3 pb-12 text-small text-muted lg:flex-row lg:items-baseline lg:justify-between">
     <div>
       <p>
         © {updatedAt.getFullYear()} {strings['site.name']}. {strings['footer.viewsOwn']}

@@ -40,8 +40,9 @@
 
 ## Client-side JavaScript
 
-The budget is **0 KB**. Adding any client script (including an Astro island) requires an ADR
-that explains the need, its size, and the CSP change.
+The only script is `public/theme.js`, the theme toggle, within 1 KB gzip
+([ADR 0007](adr/0007-theme-toggle-script.md)). Adding any other client script (including an
+Astro island) requires an ADR that explains the need, its size, and the CSP change.
 
 ## Dependencies
 

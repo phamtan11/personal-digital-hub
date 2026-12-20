@@ -1,8 +1,9 @@
 ---
 /**
- * Site header: wordmark, primary navigation and language switcher.
- * Desktop: one row. Mobile: wordmark and language switcher on the first row, navigation
- * wrapping onto the next. No JavaScript and no hamburger menu.
+ * Site header: wordmark, primary navigation, language switch and theme toggle. On the live
+ * site it is its own view-transition layer, so it stays still while pages cross-fade.
+ * Desktop: one row. Mobile: wordmark and the two switches on the first row, navigation
+ * wrapping onto the next. No hamburger menu (it would need more JavaScript).
  */
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
@@ -11,6 +12,7 @@ import { existingPaths } from '../data/content.ts';
 import { navItems, navState, visibleNavItems } from '../lib/navigation.ts';
 import { wordmark } from '../lib/site.ts';
 import LanguageSwitch from './LanguageSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import type { Translation } from './LanguageSwitch.astro';
 
 interface Props {
@@ -28,14 +30,14 @@ const items = specimen ? [...navItems] : visibleNavItems(await existingPaths(loc
 const labelSuffix = specimen ? ' (example)' : '';
 ---
 
-<header>
+<header class:list={[!specimen && '[view-transition-name:site-header]']}>
   <div class="site-container flex flex-wrap items-center justify-between gap-x-10 md:min-h-22">
     <a
       href={localizePath('/', locale)}
       aria-label={strings['nav.homeLink']}
       class="inline-flex min-h-16 items-center gap-2.5 font-display text-[1.375rem] leading-none font-extrabold tracking-[0.04em] text-ink no-underline"
     >
-      <span aria-hidden="true" class="size-3 bg-accent"></span>
+      <span aria-hidden="true" class="size-3 bg-mark"></span>
       {wordmark}
     </a>
     {items.length > 0 && (
@@ -64,6 +66,14 @@ const labelSuffix = specimen ? ' (example)' : '';
         </ul>
       </nav>
     )}
-    <LanguageSwitch locale={locale} {...translation} labelSuffix={labelSuffix} />
+    <div class="flex items-center gap-2">
+      <LanguageSwitch
+        locale={locale}
+        {...translation}
+        labelSuffix={labelSuffix}
+        animate={!specimen}
+      />
+      <ThemeToggle locale={locale} />
+    </div>
   </div>
 </header>

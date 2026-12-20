@@ -8,7 +8,8 @@ Engineering Manager · Data & AI Engineering.
 
 ## Principles
 
-- **Static-first.** Plain HTML and CSS served from a CDN, with **zero client-side JavaScript**.
+- **Static-first.** Plain HTML and CSS served from a CDN. The only client-side JavaScript is one
+  1 KB script for the light/dark toggle.
 - **Bilingual.** English at `/`, Vietnamese at `/vi/`, with the same paths in both languages.
 - **Content in Git.** Markdown and YAML files; no CMS, no database, no backend.
 - **Small and checked.** Few dependencies at exact versions, and automated quality gates on every change.

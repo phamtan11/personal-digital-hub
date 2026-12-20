@@ -2,8 +2,9 @@
 
 The site is a set of static HTML and CSS files, built by Astro and served as Cloudflare
 Workers static assets.
-There is no server code, no database and no client-side JavaScript. The decisions behind this are
-recorded in [adr/](adr/).
+There is no server code and no database. The only client-side JavaScript is one 1 KB script for
+the light/dark toggle ([ADR 0007](adr/0007-theme-toggle-script.md)). The decisions behind this
+are recorded in [adr/](adr/).
 
 ## How a change reaches the site
 
@@ -83,9 +84,11 @@ requires it in the other.
 
 ## Security model
 
-- **No JavaScript, no inline styles.** This makes a very strict Content-Security-Policy possible
-  (`script-src 'none'; style-src 'self'`), set in `public/_headers`. `audit-dist.ts` fails the
-  build output if a `<script>` (other than JSON-LD data), `<style>` or `style=""` appears.
+- **One external script, no inline code.** The only script is `/theme.js` (the theme toggle,
+  [ADR 0007](adr/0007-theme-toggle-script.md)); there are no inline scripts or styles. This makes
+  a very strict Content-Security-Policy possible (`script-src 'self'; style-src 'self'`), set in
+  `public/_headers`. `audit-dist.ts` fails the build output if any other `<script>` (except
+  JSON-LD data), a `<style>` or a `style=""` appears.
   Markdown code blocks are therefore highlighted with Prism, which marks tokens with classes.
   Astro's default highlighter, Shiki, writes inline colours that the policy would block.
 - **Other headers:** `nosniff`, a strict referrer policy, a restrictive `Permissions-Policy`,
@@ -124,16 +127,17 @@ Every pull request must pass `npm run validate` and the link check in CI:
    - reciprocal `hreflang` alternates for every language the page exists in, plus `x-default`;
    - JSON-LD that parses and never contains `worksFor`, `affiliation` or `alumniOf`.
 
-   Internal links must resolve and keep the trailing slash. No `.js` files may exist in `dist/`.
+   Internal links must resolve and keep the trailing slash. The only `.js` file allowed in
+   `dist/` is `theme.js` (at most 1 KB gzipped), loaded once per page from `<head>`.
    All CSS together must stay within 20 KB gzipped, and every `url()` it references must exist.
    Each preloaded font must be one the CSS uses. The style guide and draft notes must not be
    in the build. `sitemap.xml` must list exactly the indexable pages.
 
 6. **Links:** `lychee --offline --include-fragments` over `dist/`.
 
-**Performance budgets:** 0 KB JavaScript, CSS ≤ 20 KB gzipped, at most 4 font files on first
-view for plain text (italic and bold add files only where used; see
-[design system](design-system.md#font-loading)), and images through `astro:assets`. The release checklist (Lighthouse, axe, real devices,
+**Performance budgets:** JavaScript only `/theme.js`, at most 1 KB gzipped; CSS ≤ 20 KB
+gzipped; at most 4 font files on first view for plain text (italic and bold add files only where
+used; see [design system](design-system.md#font-loading)); and images through `astro:assets`. The release checklist (Lighthouse, axe, real devices,
 security headers) is in [plan-v1.md](plan-v1.md#5-quality-bar-good-enough-made-measurable).
 
 ## Deliberately not included

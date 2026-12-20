@@ -24,8 +24,9 @@ const { heading, eyebrow, intro, updatedAt, ...layout } = Astro.props;
 ---
 
 <BaseLayout {...layout}>
-  <header class="texture-grid border-y border-rule">
-    <div class="site-container editorial-grid items-end pt-16 pb-14 sm:pt-24 lg:pt-28 lg:pb-24">
+  <header class="relative border-y border-rule">
+    <div aria-hidden="true" class="absolute inset-0 texture-grid fade-edges"></div>
+    <div class="relative site-container editorial-grid items-end pt-16 pb-14 sm:pt-24 lg:pt-28 lg:pb-24">
       <div class="lg:col-span-6">
         {eyebrow && <p class="mb-5 label-meta text-accent">{eyebrow}</p>}
         <h1 class="text-h1">{heading}</h1>

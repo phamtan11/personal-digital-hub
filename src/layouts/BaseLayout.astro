@@ -76,8 +76,11 @@ const fontPreloads =
       article={article}
       jsonLd={jsonLd}
     />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0e1726" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3efe6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1726" />
+    {/* The only script: applies the saved theme before the first paint (ADR 0007). */}
+    <script is:inline src="/theme.js"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
@@ -86,7 +89,7 @@ const fontPreloads =
   <body class="flex min-h-dvh flex-col">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-accent focus:px-4 focus:py-3 focus:text-small focus:text-on-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-mark focus:px-4 focus:py-3 focus:text-small focus:text-on-mark"
     >
       {t(locale)['nav.skipToContent']}
     </a>
