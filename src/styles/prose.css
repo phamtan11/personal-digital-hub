@@ -1,6 +1,10 @@
 /*
  * Long-form typography for rendered Markdown (About, Now, notes, project write-ups).
  * Wrap content in <Prose> or an element with class="prose".
+ *
+ * `.prose-editorial` (About, Now, Contact) lays short structured pages out on the
+ * editorial grid from 1024px: each h2 in the left columns, its content on the right,
+ * and lists as hairline-separated rows instead of bullets.
  */
 @layer components {
   .prose {
@@ -37,12 +41,14 @@
   }
 
   .prose h4 {
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     font-weight: 600;
   }
 
   .prose strong {
+    color: var(--color-ink);
     font-weight: 600;
   }
 
@@ -74,7 +80,8 @@
   .prose blockquote {
     border-left: 2px solid var(--color-accent);
     padding-left: 1.25em;
-    font-family: var(--font-serif);
+    color: var(--color-ink);
+    font-family: var(--font-display);
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
   }
@@ -171,5 +178,77 @@
     margin-top: 0.5em;
     color: var(--color-muted);
     font-size: var(--text-small);
+  }
+
+  .prose-editorial {
+    max-width: none;
+  }
+
+  /* A step below the section scale: these headings sit in a narrow column. */
+  .prose-editorial > h2 {
+    font-size: clamp(1.625rem, 1.42rem + 0.9vw, 2.25rem);
+    line-height: 1.1;
+  }
+
+  .prose-editorial > :is(ul, ol) {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .prose-editorial > :is(ul, ol) > li {
+    margin-top: 0;
+    border-top: 1px solid var(--color-rule);
+    padding-block: 0.875rem;
+  }
+
+  .prose-editorial > :is(ul, ol) > li:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .prose-editorial > ol {
+    counter-reset: item;
+  }
+
+  .prose-editorial > ol > li {
+    counter-increment: item;
+  }
+
+  .prose-editorial > ol > li::before {
+    content: counter(item, decimal-leading-zero);
+    margin-right: 1rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+  }
+
+  .prose-editorial > p {
+    max-width: var(--container-prose);
+  }
+
+  @media (width >= 64rem) {
+    /* Auto-placement keeps each h2 on the same row as the block after it: the block
+       starts further right, so the grid does not need a new row for it. */
+    .prose-editorial {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+
+    .prose-editorial > * {
+      grid-column: 6 / span 7;
+    }
+
+    .prose-editorial > h2 {
+      grid-column: 1 / span 4;
+    }
+
+    .prose-editorial > :is(h2, h2 + *) {
+      margin-top: 4.5rem;
+    }
+
+    .prose-editorial > :is(:first-child, :first-child + *) {
+      margin-top: 0;
+    }
   }
 }

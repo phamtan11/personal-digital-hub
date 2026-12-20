@@ -1,23 +1,32 @@
 ---
 /**
- * A page whose body is long-form text: About, Now, Contact, notes.
- * The default slot gets prose typography; the "after" slot sits below it,
- * at the same measure, for components that bring their own styles.
+ * A page whose body is long-form text: About, Now, Contact, notes. The body sits on an
+ * off-white sheet below the dark page header.
+ * The default slot gets prose typography; the "after" slot sits below it, for components
+ * that bring their own styles.
+ *
+ * - `editorial` (About, Now, Contact): short structured pages on the 12-column grid,
+ *   headings on the left and content on the right (`.prose-editorial`).
+ * - `article` (default): one reading column, for notes.
  */
 import type { ComponentProps } from 'astro/types';
 import Prose from '../components/Prose.astro';
 import PageLayout from './PageLayout.astro';
 
-type Props = ComponentProps<typeof PageLayout>;
+type Props = ComponentProps<typeof PageLayout> & {
+  variant?: 'editorial' | 'article';
+};
 
-const props = Astro.props;
+const { variant = 'article', ...props } = Astro.props;
 ---
 
 <PageLayout {...props}>
-  <div class="py-12 md:py-16">
-    <Prose>
-      <slot />
-    </Prose>
-    <slot name="after" />
+  <div class="surface-sheet">
+    <div class="site-container py-16 md:py-24">
+      <Prose class={variant === 'editorial' ? 'prose-editorial' : undefined}>
+        <slot />
+      </Prose>
+      <slot name="after" />
+    </div>
   </div>
 </PageLayout>

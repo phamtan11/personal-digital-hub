@@ -86,6 +86,8 @@ ADRs: 0001 static Astro + zero JS · 0002 i18n URL scheme and parity rules · 00
 
 ## 4. Design system
 
+_Superseded on 2026-12-20 by the Editorial Tech redesign (dark only, muted amber accent, Bricolage Grotesque headings): see [design system](design-system.md). The section below is the original plan._
+
 - **Direction.** An editorial notebook combined with an engineering datasheet. Identity comes from typography, hairline rules, precise metadata and visible dates; no imagery is needed.
 - **Fonts.** Newsreader (variable serif) for headings, Be Vietnam Pro (400/500/600) for body and interface, and the system monospace stack for metadata.
   - Subsets: latin, latin-ext, vietnamese, imported in `global.css` so they bundle into external CSS.

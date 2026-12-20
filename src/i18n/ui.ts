@@ -14,6 +14,8 @@ const en = {
   'home.description':
     'Personal site of Tan Pham, Engineering Manager working in Data Engineering, with a focus on Finance and Banking domains.',
   'home.inProgress': 'This site is being built. Projects, notes and more will appear here soon.',
+  'home.eyebrow': 'Personal digital hub',
+  'home.figure': 'Sources → systems → outcomes',
   'home.focus': 'Focus',
   'home.principles': 'What I believe',
   'home.now': 'Now',
@@ -63,6 +65,8 @@ const vi: Record<UiKey, string> = {
     'Trang cá nhân của Tân Phạm, Engineering Manager trong lĩnh vực Data Engineering, tập trung vào mảng Tài chính và Ngân hàng.',
   'home.inProgress':
     'Trang web đang được xây dựng. Các dự án, ghi chép và nhiều nội dung khác sẽ sớm có tại đây.',
+  'home.eyebrow': 'Trang cá nhân',
+  'home.figure': 'Nguồn → hệ thống → kết quả',
   'home.focus': 'Trọng tâm',
   'home.principles': 'Điều tôi tin',
   'home.now': 'Hiện tại',

@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { formatDate, isoDate } from '../src/i18n/format.ts';
-import { contrastRatio, readThemeColors, type ThemedColor } from '../src/lib/color.ts';
+import { contrastRatio, readColorTokens } from '../src/lib/color.ts';
 
 const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-const colors = readThemeColors(css);
-const themes = ['light', 'dark'] as const;
+const tokens = readColorTokens(css);
+const surfaces = ['base', 'sheet'] as const;
 
-function token(name: string): ThemedColor {
-  const color = colors[name];
+function token(surface: (typeof surfaces)[number], name: string): string {
+  // The sheet redefines every token it uses; anything else falls back to the base.
+  const color = tokens[surface][name] ?? tokens.base[name];
   assert.ok(color, `missing --color-${name}`);
   return color;
 }
@@ -23,21 +24,32 @@ describe('contrast ratio', () => {
 });
 
 describe('design tokens', () => {
-  // [foreground, background, minimum ratio]. Text pairs need 4.5:1 (WCAG AA);
-  // body text aims for 7:1 (AAA). The accent marks focus rings and small labels.
-  const textPairs: [string, string, number][] = [
+  it('the sheet redefines every colour that carries text or marks a boundary', () => {
+    for (const name of ['paper', 'paper-raised', 'ink', 'ink-soft', 'muted', 'rule', 'accent']) {
+      assert.ok(tokens.sheet[name], `surface-sheet does not set --color-${name}`);
+    }
+  });
+
+  // [foreground, background, minimum ratio]. Text pairs need 4.5:1 (WCAG AA); body text
+  // aims for 7:1 (AAA). Control borders and the focus ring need 3:1 (WCAG 1.4.11).
+  const pairs: [string, string, number][] = [
     ['ink', 'paper', 7],
     ['ink', 'paper-raised', 7],
+    ['ink-soft', 'paper', 7],
+    ['ink-soft', 'paper-raised', 7],
     ['muted', 'paper', 4.5],
     ['muted', 'paper-raised', 4.5],
     ['accent', 'paper', 4.5],
     ['accent', 'paper-raised', 4.5],
+    ['on-accent', 'accent', 4.5],
+    ['rule-strong', 'paper', 3],
+    ['rule-strong', 'paper-raised', 3],
   ];
 
-  for (const theme of themes) {
-    for (const [foreground, background, minimum] of textPairs) {
-      it(`${foreground} on ${background} meets ${minimum}:1 in the ${theme} theme`, () => {
-        const ratio = contrastRatio(token(foreground)[theme], token(background)[theme]);
+  for (const surface of surfaces) {
+    for (const [foreground, background, minimum] of pairs) {
+      it(`${foreground} on ${background} meets ${minimum}:1 on the ${surface} surface`, () => {
+        const ratio = contrastRatio(token(surface, foreground), token(surface, background));
         assert.ok(ratio >= minimum, `${ratio.toFixed(2)}:1 is below ${minimum}:1`);
       });
     }

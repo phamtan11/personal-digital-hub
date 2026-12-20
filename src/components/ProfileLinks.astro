@@ -1,5 +1,9 @@
 ---
-/** The public profiles from src/lib/site.ts, as a list of links. Renders nothing if empty. */
+/**
+ * The public profiles from src/lib/site.ts, as large link rows. Renders nothing if empty.
+ * It reuses the editorial prose layout, so on the Contact page it lines up with the
+ * Markdown sections above it.
+ */
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
 import { profiles } from '../lib/site.ts';
@@ -17,16 +21,18 @@ function shortUrl(url: string): string {
 ---
 
 {profiles.length > 0 && (
-  <section aria-labelledby="profiles" class="mt-12 max-w-prose border-t border-rule pt-8">
-    <h2 id="profiles" class="label-meta text-muted">
-      {t(locale)['contact.profiles']}
-    </h2>
-    <ul class="mt-4 grid gap-3 sm:gap-1">
+  <section aria-labelledby="profiles" class="prose prose-editorial mt-16 lg:mt-18">
+    <h2 id="profiles">{t(locale)['contact.profiles']}</h2>
+    <ul>
       {profiles.map((profile) => (
-        <li class="grid gap-x-4 sm:grid-cols-[6rem_1fr] sm:items-baseline">
-          <span class="text-small text-muted">{profile.label}</span>
-          <a href={profile.url} rel="me" class="inline-flex min-h-11 items-center wrap-anywhere">
-            {shortUrl(profile.url)}
+        <li class="grid gap-x-6 sm:grid-cols-[7rem_1fr] sm:items-baseline">
+          <span class="label-meta text-muted">{profile.label}</span>
+          <a
+            href={profile.url}
+            rel="me"
+            class="inline-flex min-h-11 items-center font-display text-h3 font-semibold text-ink no-underline wrap-anywhere hover:underline"
+          >
+            {shortUrl(profile.url)}&nbsp;<span aria-hidden="true">↗</span>
           </a>
         </li>
       ))}

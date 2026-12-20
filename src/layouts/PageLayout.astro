@@ -1,7 +1,8 @@
 ---
 /**
  * A standard page: a page header (eyebrow, h1, introduction, update date) above the page
- * content. Other props are passed through to BaseLayout.
+ * content. From 1024px the header is asymmetric: the title on the left half of the grid,
+ * the introduction on the right. Other props are passed through to BaseLayout.
  */
 import type { ComponentProps } from 'astro/types';
 import { formatDate, isoDate } from '../i18n/format.ts';
@@ -23,16 +24,26 @@ const { heading, eyebrow, intro, updatedAt, ...layout } = Astro.props;
 ---
 
 <BaseLayout {...layout}>
-  <header class="border-b border-rule pt-14 pb-10 sm:pt-20 md:pb-14">
-    {eyebrow && <p class="label-meta text-muted">{eyebrow}</p>}
-    <h1 class="mt-4 max-w-[22ch] text-h1">{heading}</h1>
-    {intro && <p class="mt-6 max-w-prose text-lead text-muted">{intro}</p>}
-    {updatedAt && (
-      <p class="mt-6 label-meta text-muted">
-        {t(layout.locale)['page.updated']}{' '}
-        <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt, layout.locale)}</time>
-      </p>
-    )}
+  <header class="texture-grid border-y border-rule">
+    <div class="site-container editorial-grid items-end pt-16 pb-14 sm:pt-24 lg:pt-28 lg:pb-24">
+      <div class="lg:col-span-6">
+        {eyebrow && <p class="mb-5 label-meta text-accent">{eyebrow}</p>}
+        <h1 class="text-h1">{heading}</h1>
+      </div>
+      {(intro || updatedAt) && (
+        <div class="lg:col-span-6 lg:col-start-7">
+          {intro && (
+            <p class="max-w-[36rem] font-display text-tagline font-normal text-ink">{intro}</p>
+          )}
+          {updatedAt && (
+            <p class="mt-6 label-meta text-muted">
+              {t(layout.locale)['page.updated']}{' '}
+              <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt, layout.locale)}</time>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   </header>
   <slot />
 </BaseLayout>

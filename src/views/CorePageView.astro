@@ -28,6 +28,7 @@ const { title, description, updatedAt } = page.data;
   heading={title}
   intro={description}
   updatedAt={updatedAt}
+  variant="editorial"
   available={await corePageLocales(name)}
   jsonLd={name === 'about' ? profilePage(locale, Astro.url.pathname) : undefined}
 >

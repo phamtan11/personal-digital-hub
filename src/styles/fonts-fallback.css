@@ -4,29 +4,31 @@
  * and the swap causes no layout shift.
  *
  * Values were measured in headless Chrome by comparing canvas text widths and font
- * bounding boxes for a mixed English/Vietnamese sample at 100px (docs/design-system.md,
- * "Fallback fonts"). Re-measure if the font versions or the fallback fonts change.
+ * bounding boxes for a mixed English/Vietnamese sample: at 100px for Be Vietnam Pro, and
+ * at 48px for Bricolage Grotesque, whose optical size makes widths vary with the font size
+ * (docs/design-system.md, "Fallback fonts"). Re-measure if the font versions or the
+ * fallback fonts change.
  * Where a local font is missing (e.g. Android), the face is skipped and the next
  * family in the stack is used.
  */
 
 @font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  font-family: 'Bricolage Grotesque Fallback';
+  src: local('Arial'), local('ArialMT');
   font-weight: 100 500;
-  size-adjust: 105.03%;
-  ascent-override: 70.46%;
-  descent-override: 24.76%;
+  size-adjust: 97.26%;
+  ascent-override: 96.39%;
+  descent-override: 27.85%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
+  font-family: 'Bricolage Grotesque Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
   font-weight: 600 900;
-  size-adjust: 103.45%;
-  ascent-override: 71.53%;
-  descent-override: 25.13%;
+  size-adjust: 96.17%;
+  ascent-override: 97.48%;
+  descent-override: 28.16%;
   line-gap-override: 0%;
 }
 

@@ -1,7 +1,8 @@
 ---
 /**
- * Site footer: ownership line, links to the public profiles (and About, once it exists), and a
- * colophon with the last update date, commit and source link.
+ * Site footer: a large decorative wordmark, the ownership line, links to the public
+ * profiles (and About, once it exists), and a colophon with the last update date, commit
+ * and source link.
  */
 import type { Locale } from '../i18n/config.ts';
 import { formatDate, isoDate } from '../i18n/format.ts';
@@ -9,7 +10,7 @@ import { t } from '../i18n/ui.ts';
 import { existingPaths } from '../data/content.ts';
 import { localizePath } from '../i18n/utils.ts';
 import { buildInfo } from '../lib/build-info.ts';
-import { profiles, repositoryUrl } from '../lib/site.ts';
+import { profiles, repositoryUrl, wordmark } from '../lib/site.ts';
 
 interface Props {
   locale: Locale;
@@ -21,8 +22,16 @@ const { updatedAt, commit, shortCommit } = buildInfo;
 const hasAbout = (await existingPaths(locale)).has('/about/');
 ---
 
-<footer class="mt-24 border-t border-rule">
-  <div class="site-container flex flex-col gap-3 py-10 text-small text-muted lg:flex-row lg:items-baseline lg:justify-between">
+<footer class="border-t border-rule">
+  {/* Drawn as SVG: a decorative graphic, deliberately quieter than any text on the page. */}
+  <div aria-hidden="true" class="site-container pt-12">
+    <svg viewBox="0 0 384 88" class="h-auto w-[min(100%,24rem)] overflow-visible select-none">
+      <text x="0" y="86" font-size="128" class="fill-shade font-display font-extrabold">
+        {wordmark}
+      </text>
+    </svg>
+  </div>
+  <div class="site-container flex flex-col gap-3 pt-6 pb-12 text-small text-muted lg:flex-row lg:items-baseline lg:justify-between">
     <div>
       <p>
         © {updatedAt.getFullYear()} {strings['site.name']}. {strings['footer.viewsOwn']}
@@ -32,14 +41,21 @@ const hasAbout = (await existingPaths(locale)).has('/about/');
           <ul class="mt-1 flex flex-wrap gap-x-5">
             {profiles.map((profile) => (
               <li>
-                <a href={profile.url} rel="me" class="inline-flex min-h-6 items-center">
+                <a
+                  href={profile.url}
+                  rel="me"
+                  class="inline-flex min-h-6 items-center text-ink-soft"
+                >
                   {profile.label}
                 </a>
               </li>
             ))}
             {hasAbout && (
               <li>
-                <a href={localizePath('/about/', locale)} class="inline-flex min-h-6 items-center">
+                <a
+                  href={localizePath('/about/', locale)}
+                  class="inline-flex min-h-6 items-center text-ink-soft"
+                >
                   {strings['nav.about']}
                 </a>
               </li>
