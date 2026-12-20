@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import HeroGraphic from '../components/HeroGraphic.astro';
 import Prose from '../components/Prose.astro';
 import Section from '../components/Section.astro';
+import ProjectMotif from '../components/ProjectMotif.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import StatusTrack from '../components/StatusTrack.astro';
@@ -280,14 +281,16 @@ GROUP BY account_id;`}</code></pre>
 
     <h3 class="mt-14 text-h3">Project status</h3>
     <p class="mt-2 max-w-prose text-small text-muted">
-      Every status, as a label with a glyph and, for the three stages, the progress track. The text
-      carries the meaning; the glyph and track only repeat it.
+      Every status, as a label with a glyph, the progress track for the three stages, and the
+      project motif (here for an example slug). The text carries the meaning; the glyph, track and
+      motif only repeat it.
     </p>
     <ul class="mt-6">
       {projectStatuses.map((status) => (
-        <li class="grid gap-x-6 gap-y-3 border-t border-rule py-4 last:border-b sm:grid-cols-[11rem_1fr] sm:items-start">
+        <li class="grid gap-x-6 gap-y-3 border-t border-rule py-4 last:border-b sm:grid-cols-[11rem_1fr_10rem] sm:items-start">
           <StatusBadge locale="en" status={status} />
           <StatusTrack locale="en" status={status} />
+          <ProjectMotif slug="example-project" status={status} class="max-w-[10rem]" />
         </li>
       ))}
     </ul>

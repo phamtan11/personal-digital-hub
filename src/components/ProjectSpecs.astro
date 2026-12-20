@@ -1,0 +1,60 @@
+---
+/**
+ * A project's spec strip under its page header: status, start month, last update and stack,
+ * as a row of cells with hairlines (two columns on small screens, four from 768px). The
+ * stack cell is left out when the stack is empty.
+ */
+import type { ProjectMeta } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { formatDate, formatMonth, isoDate } from '../i18n/format.ts';
+import { t } from '../i18n/ui.ts';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  locale: Locale;
+  meta: ProjectMeta;
+}
+
+const { locale, meta } = Astro.props;
+const strings = t(locale);
+const cell = 'border-rule px-0 py-5 md:px-6 md:py-6 md:first:pl-0 md:[&+&]:border-l';
+const key = 'label-meta text-muted';
+const value = 'mt-3 text-ink';
+---
+
+<section aria-label={strings['project.facts']} class="border-b border-rule">
+  <dl class="site-container grid grid-cols-2 gap-x-6 md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)] md:gap-x-0">
+    <div class={cell}>
+      <dt class={key}>{strings['project.status']}</dt>
+      <dd class={value}>
+        <StatusBadge locale={locale} status={meta.status} />
+      </dd>
+    </div>
+    <div class={cell}>
+      <dt class={key}>{strings['project.started']}</dt>
+      <dd class={value}>
+        <time datetime={meta.startedAt}>{formatMonth(meta.startedAt, locale)}</time>
+      </dd>
+    </div>
+    <div class:list={[cell, 'max-md:border-t']}>
+      <dt class={key}>{strings['project.updated']}</dt>
+      <dd class={value}>
+        <time datetime={isoDate(meta.updatedAt)}>{formatDate(meta.updatedAt, locale)}</time>
+      </dd>
+    </div>
+    {meta.stack.length > 0 && (
+      <div class:list={[cell, 'max-md:border-t']}>
+        <dt class={key}>{strings['project.stack']}</dt>
+        <dd class={value}>
+          <ul class="flex flex-wrap gap-2">
+            {meta.stack.map((item) => (
+              <li class="border border-rule px-2.5 py-1 font-mono text-meta text-ink-soft">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )}
+  </dl>
+</section>

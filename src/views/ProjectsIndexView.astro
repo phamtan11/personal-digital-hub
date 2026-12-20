@@ -1,10 +1,15 @@
 ---
-/** /projects/: every project as a full-width row, in list order. */
-import ProjectRow from '../components/ProjectRow.astro';
+/**
+ * /projects/: a page header with a count per status, then every project as a numbered
+ * panel, in list order.
+ */
+import ProjectPanel from '../components/ProjectPanel.astro';
+import StatusBadge from '../components/StatusBadge.astro';
 import { getProjects } from '../data/content.ts';
 import type { Locale } from '../i18n/config.ts';
 import { t } from '../i18n/ui.ts';
 import PageLayout from '../layouts/PageLayout.astro';
+import { projectStatuses } from '../lib/content-schemas.ts';
 
 interface Props {
   locale: Locale;
@@ -13,6 +18,12 @@ interface Props {
 const { locale } = Astro.props;
 const strings = t(locale);
 const projects = await getProjects(locale);
+const counts = projectStatuses
+  .map((status) => ({
+    status,
+    count: projects.filter((project) => project.meta.status === status).length,
+  }))
+  .filter(({ count }) => count > 0);
 ---
 
 <PageLayout
@@ -22,11 +33,19 @@ const projects = await getProjects(locale);
   heading={strings['projects.title']}
   intro={strings['projects.description']}
 >
+  <ul slot="aside" aria-label={strings['projects.summary']} class="mt-8 flex flex-wrap gap-3">
+    {counts.map(({ status, count }) => (
+      <li class="inline-flex items-center gap-3 border border-rule bg-paper px-3 py-2">
+        <StatusBadge locale={locale} status={status} />
+        <span class="font-mono text-meta text-accent tabular-nums">{count}</span>
+      </li>
+    ))}
+  </ul>
   <div class="site-container py-16 md:py-24">
-    <ul>
-      {projects.map((project) => (
-        <ProjectRow locale={locale} project={project} />
+    <ol class="grid gap-6">
+      {projects.map((project, index) => (
+        <ProjectPanel locale={locale} project={project} index={index} />
       ))}
-    </ul>
+    </ol>
   </div>
 </PageLayout>

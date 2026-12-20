@@ -6,7 +6,7 @@
  * (Phase 6) join here when that collection has content.
  */
 import HeroGraphic from '../components/HeroGraphic.astro';
-import ProjectRow from '../components/ProjectRow.astro';
+import ProjectPanel from '../components/ProjectPanel.astro';
 import Section from '../components/Section.astro';
 import { corePagesIn, getCorePage, getHome, getProjects } from '../data/content.ts';
 import type { Locale } from '../i18n/config.ts';
@@ -25,7 +25,10 @@ const strings = t(locale);
 const home = await getHome(locale);
 const pages = new Set(await corePagesIn(locale));
 const now = pages.has('now') ? await getCorePage(locale, 'now') : undefined;
-const featured = (await getProjects(locale)).filter((project) => project.meta.featured);
+// Featured projects keep their number from the full list.
+const featured = (await getProjects(locale))
+  .map((project, index) => ({ project, index }))
+  .filter(({ project }) => project.meta.featured);
 
 // The first available link is the primary button.
 const heroLinks = (
@@ -134,11 +137,11 @@ const pad = (index: number) => String(index + 1).padStart(2, '0');
 
   {featured.length > 0 && (
     <Section id="projects" number={number('projects')} label={strings['home.projects']}>
-      <ul>
-        {featured.map((project) => (
-          <ProjectRow locale={locale} project={project} level={3} />
+      <ol class="grid gap-6">
+        {featured.map(({ project, index }) => (
+          <ProjectPanel locale={locale} project={project} index={index} level={3} />
         ))}
-      </ul>
+      </ol>
       <p class="mt-10">
         <a href={localizePath('/projects/', locale)} class="button">
           {strings['home.projectsLink']}

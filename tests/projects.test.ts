@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import { formatMonth } from '../src/i18n/format.ts';
 import { projectStatuses } from '../src/lib/content-schemas.ts';
 import {
+  litNodes,
+  motifPath,
   projectLinks,
   projectSlug,
   sortProjects,
@@ -75,5 +77,36 @@ describe('formatMonth', () => {
 
   it('does not shift January into the previous year', () => {
     assert.equal(formatMonth('2027-01', 'en'), 'Jan 2027');
+  });
+});
+
+describe('motifPath', () => {
+  it('is stable for a slug and visits each column once, one row step at a time', () => {
+    const path = motifPath('leadership-moi-ngay', 7, 4);
+    assert.deepEqual(path, motifPath('leadership-moi-ngay', 7, 4));
+    assert.deepEqual(
+      path.map((point) => point.column),
+      [0, 1, 2, 3, 4, 5, 6],
+    );
+    for (const [index, point] of path.entries()) {
+      assert.ok(point.row >= 0 && point.row < 4);
+      const previous = path[index - 1];
+      if (previous) assert.ok(Math.abs(point.row - previous.row) <= 1);
+    }
+  });
+
+  it('differs between slugs', () => {
+    assert.notDeepEqual(motifPath('github-radar'), motifPath('ai-engineering-hub'));
+  });
+});
+
+describe('litNodes', () => {
+  it('grows along the track and covers the special statuses', () => {
+    assert.deepEqual(
+      (['exploring', 'in-progress', 'completed', 'experimental', 'paused'] as const).map((status) =>
+        litNodes(status, 7),
+      ),
+      [2, 5, 7, 7, 4],
+    );
   });
 });

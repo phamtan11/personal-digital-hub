@@ -149,8 +149,11 @@ disclaimers: [not-investment-advice, not-affiliated-buffett] # optional
   exists yet.
 - **`featured: true`** lists the project in the home page's Building section. The projects
   index lists every project.
-- **`links`** appear in the project's datasheet as "Live app", "Source code" and
-  "Documentation". Leave out any link that is not public yet.
+- **`links`** appear as buttons at the top of the project page: "Open the app" (`live`, the
+  primary button), "Source code" (`repo`) and "Documentation" (`docs`). Leave out any link that
+  is not public yet.
+- **The folder name** is the URL (`/projects/<slug>/`) and also seeds the project's motif, the
+  generated graphic on its panel and page. Renaming the folder changes both.
 - **`disclaimers`** appear at the end of the project page, in both languages, with fixed text
   from `src/i18n/ui.ts`.
 
@@ -170,8 +173,8 @@ learnings: # optional; the section is hidden when empty
 Optional longer text in Markdown, e.g. the approach and what comes next.
 ```
 
-The page shows, in order: the datasheet, Problem, Objectives, the Markdown body, Learnings and
-the disclaimers. Start each part of the body with a `##` heading (e.g. "Approach", "What's
+The page shows, in order: the header (name, summary, links), the spec strip (status, dates,
+stack), Problem, Objectives, the Markdown body, Learnings and the disclaimers. Start each part of the body with a `##` heading (e.g. "Approach", "What's
 next"), so it lines up with the sections around it.
 
 ### Notes: `notes/<locale>/<slug>.md`
