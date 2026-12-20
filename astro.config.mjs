@@ -12,7 +12,7 @@ import { siteUrl } from './src/lib/site.ts';
 export default defineConfig({
   site: siteUrl,
   output: 'static',
-  // Canonical URLs end with "/" and match how Cloudflare Pages serves
+  // Canonical URLs end with "/" and match how Cloudflare static assets serve
   // directory-style pages (about/index.html at /about/) without a redirect hop.
   trailingSlash: 'always',
   build: {

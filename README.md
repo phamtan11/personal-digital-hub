@@ -45,6 +45,8 @@ npm run validate
 | `npm run validate:content`                | Bilingual content rules (see [content guide](docs/content-guide.md))           |
 | `npm run audit`                           | Checks the build: metadata, links, sitemap, no JS or inline styles, CSS budget |
 | `npm run validate`                        | All of the above, in CI order                                                  |
+| `npm run check:worker`                    | Validates `wrangler.jsonc` with a deploy dry run (needs no Cloudflare account) |
+| `npm run preview:worker`                  | Serves `dist/` through Cloudflare's asset routing locally (headers, 404s)      |
 
 ## Project structure
 
@@ -72,7 +74,7 @@ tests/          Unit tests for the pure helpers and scripts
 
 - [Architecture](docs/architecture.md): how the site is built, and the quality gates
 - [Design system](docs/design-system.md): tokens, typography, fonts, layout and accessibility rules
-- [Deployment](docs/deployment.md): Cloudflare Pages, DNS, domain and launch steps
+- [Deployment](docs/deployment.md): Cloudflare Workers static assets, DNS, domain and launch steps
 - [Content guide](docs/content-guide.md): voice, privacy rules and the bilingual workflow
 - [Conventions](docs/conventions.md): code, Git and dependency rules
 - [Architecture decision records](docs/adr/)
@@ -80,8 +82,8 @@ tests/          Unit tests for the pure helpers and scripts
 
 ## Telemetry
 
-Astro collects anonymous usage data by default. CI turns it off. To turn it off on your machine,
-run `npx astro telemetry disable`.
+Astro and Wrangler collect anonymous usage data by default. CI turns both off. To turn them off
+on your machine, run `npx astro telemetry disable` and `npx wrangler telemetry disable`.
 
 ## License
 

@@ -7,7 +7,8 @@ import { defaultLocale, locales } from '../i18n/config.ts';
 
 /**
  * Astro emits src/pages/vi/404.astro as vi/404/index.html (directory build format),
- * but Cloudflare Pages answers an unmatched URL with the *nearest* 404.html. Moving
+ * but Workers static assets (not_found_handling: "404-page" in wrangler.jsonc) answer
+ * an unmatched URL with the *nearest* 404.html. Moving
  * the file to vi/404.html makes every unknown /vi/* URL show the Vietnamese page.
  */
 export function localizedNotFound(): AstroIntegration {

@@ -36,7 +36,7 @@ function listFiles(dir: string): string[] {
   });
 }
 
-/** Maps a URL path to the file Cloudflare Pages would serve for it, or undefined if none. */
+/** Maps a URL path to the file Cloudflare static assets would serve for it, or undefined if none. */
 function fileForPath(path: string): string | undefined {
   const candidate = path.endsWith('/') ? join(distDir, path, 'index.html') : join(distDir, path);
   return existsSync(candidate) ? candidate : undefined;

@@ -1,6 +1,6 @@
 /**
  * Build metadata for the footer colophon: the commit the site was built from and its date.
- * Evaluated once at build time. Cloudflare Pages provides the commit in CF_PAGES_COMMIT_SHA;
+ * Evaluated once at build time. Workers Builds provides the commit in WORKERS_CI_COMMIT_SHA;
  * elsewhere (local builds, CI) it is read from git. Missing values are simply omitted.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ function git(...args: string[]): string | undefined {
   }
 }
 
-const commit = process.env.CF_PAGES_COMMIT_SHA ?? git('rev-parse', 'HEAD');
+const commit = process.env.WORKERS_CI_COMMIT_SHA ?? git('rev-parse', 'HEAD');
 const committedAt = git('log', '-1', '--format=%cI');
 
 export const buildInfo = {

@@ -12,6 +12,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:worker": "wrangler dev",
+    "check:worker": "wrangler deploy --dry-run",
     "check": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -40,6 +42,7 @@
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.76.0",
+    "wrangler": "4.176.0"
   }
 }
