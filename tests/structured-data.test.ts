@@ -29,13 +29,13 @@ describe('structured data', () => {
   it('builds a blog posting with absolute URLs and calendar dates', () => {
     const data = blogPosting({
       locale: 'vi',
-      path: '/vi/notes/ghi-chep/',
-      title: 'Ghi chép',
+      path: '/vi/blog/bai-viet/',
+      title: 'Bài viết',
       description: 'Mô tả',
       publishedAt: new Date('2026-12-01T00:00:00Z'),
       imagePath: '/og/default-vi.png',
     });
-    assert.equal(data.url, 'https://tanpk.id.vn/vi/notes/ghi-chep/');
+    assert.equal(data.url, 'https://tanpk.id.vn/vi/blog/bai-viet/');
     assert.equal(data.datePublished, '2026-12-01');
     assert.equal(data.dateModified, '2026-12-01');
     assert.equal(data.image, 'https://tanpk.id.vn/og/default-vi.png');

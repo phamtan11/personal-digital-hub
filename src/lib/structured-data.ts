@@ -66,7 +66,7 @@ export function homeGraph(locale: Locale): JsonLd {
 
 export interface ArticleInput {
   locale: Locale;
-  /** URL path of the article, e.g. "/notes/my-note/". */
+  /** URL path of the article, e.g. "/blog/my-post/". */
   path: string;
   title: string;
   description: string;
@@ -76,7 +76,7 @@ export interface ArticleInput {
   imagePath: string;
 }
 
-/** A note. */
+/** A blog post. */
 export function blogPosting(input: ArticleInput): JsonLd {
   const url = absolute(input.path);
   return {

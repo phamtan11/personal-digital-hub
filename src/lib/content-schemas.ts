@@ -20,15 +20,16 @@ export const projectStatuses = [
 ] as const;
 export type ProjectStatus = (typeof projectStatuses)[number];
 
-/** The note categories from the V1 requirement. Labels live in src/i18n/ui.ts. */
-export const noteCategories = [
+/** The blog categories: stories first, then the V1 topics. Labels live in src/i18n/ui.ts. */
+export const postCategories = [
+  'story',
   'data-engineering',
   'ai-engineering',
   'architecture',
   'engineering-management',
   'learning',
 ] as const;
-export type NoteCategory = (typeof noteCategories)[number];
+export type PostCategory = (typeof postCategories)[number];
 
 /** Fixed disclaimers a project can show; their text lives in src/i18n/ui.ts. */
 export const projectDisclaimers = ['not-investment-advice', 'not-affiliated-buffett'] as const;
@@ -133,20 +134,20 @@ export const projectSchema = z.strictObject({
   learnings: z.array(text(200)).optional(),
 });
 
-/** src/content/notes/<locale>/<slug>.md */
-export const noteSchema = z
+/** src/content/blog/<locale>/<slug>.md */
+export const postSchema = z
   .strictObject({
     title: text(100),
     description: text(160),
     publishedAt: calendarDate,
     updatedAt: calendarDate.optional(),
-    category: z.enum(noteCategories, {
-      error: `Expected one of: ${noteCategories.join(', ')}`,
+    category: z.enum(postCategories, {
+      error: `Expected one of: ${postCategories.join(', ')}`,
     }),
     /** Drafts are left out of production builds. */
     draft: z.boolean().default(false),
   })
-  .refine((note) => !note.updatedAt || note.updatedAt >= note.publishedAt, {
+  .refine((post) => !post.updatedAt || post.updatedAt >= post.publishedAt, {
     message: 'updatedAt must not be earlier than publishedAt',
     path: ['updatedAt'],
   });

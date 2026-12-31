@@ -32,7 +32,7 @@ The approved public description of Tan's role is:
 | Content                                             | Rule                                                                |
 | --------------------------------------------------- | ------------------------------------------------------------------- |
 | Home, About, Now, Contact, projects, interface text | **Both languages required.** The build fails if one is missing.     |
-| Notes                                               | Both languages preferred. One language first is allowed (CI warns). |
+| Blog posts                                          | Both languages preferred. One language first is allowed (CI warns). |
 
 - Translations follow the same structure as the original (same sections, same order). They are
   not word-for-word, but they don't drift: CI warns when the heading structures differ.
@@ -58,7 +58,7 @@ repository is public. Git does not back that folder up, so back it up yourself i
 ## Adding content
 
 All content lives in `src/content/`. File and folder names become URLs, so they are lowercase
-kebab-case (`github-radar`, `lakehouse-notes`).
+kebab-case (`github-radar`, `lakehouse-basics`).
 
 ```text
 src/content/
@@ -66,7 +66,7 @@ src/content/
   pages/en/about.md, pages/vi/about.md       also now.md and contact.md
   projects/<slug>/meta.yaml                  facts that don't depend on the language
   projects/<slug>/en.md, projects/<slug>/vi.md
-  notes/en/<slug>.md, notes/vi/<slug>.md     same file name = same note
+  blog/en/<slug>.md, blog/vi/<slug>.md       same file name = same post
 ```
 
 `npm run validate` (and CI) checks everything below. Field values are checked during the
@@ -177,7 +177,7 @@ The page shows, in order: the header (name, summary, links), the spec strip (sta
 stack), Problem, Objectives, the Markdown body, Learnings and the disclaimers. Start each part of the body with a `##` heading (e.g. "Approach", "What's
 next"), so it lines up with the sections around it.
 
-### Notes: `notes/<locale>/<slug>.md`
+### Blog: `blog/<locale>/<slug>.md`
 
 ```markdown
 ---
@@ -185,13 +185,24 @@ title: The title
 description: One sentence for the list, search results and link previews.
 publishedAt: 2026-12-20
 updatedAt: 2026-12-28 # optional, not earlier than publishedAt
-category: data-engineering
+category: story
 draft: true # optional; drafts never reach the live site
 ---
 
 Text in Markdown.
 ```
 
-Categories: `data-engineering`, `ai-engineering`, `architecture`, `engineering-management`,
-`learning`. A note in one language only is allowed. On that note, the language switcher points
-to the other language's list of notes.
+Categories: `story`, `data-engineering`, `ai-engineering`, `architecture`,
+`engineering-management`, `learning`.
+
+- **The file name** is the URL: `blog/vi/my-story.md` is published at `/vi/blog/my-story/`. Use
+  the same name in both languages for a translation.
+- **One language only is allowed.** The other language's list still shows the post, marked with
+  its language, and on the post the language switcher points to that list.
+- **The Blog page**, its navigation item and the home page's blog section (the three newest
+  posts) appear with the first post.
+- **Drafts** (`draft: true`) show only in `npm run dev`. The repository is public, so a
+  committed draft can be read there: keep private writing in `drafts/`.
+- **Images** go in `src/assets/blog/<slug>/`, with EXIF removed first, and are resized to WebP
+  by the build: `![What the image shows](../../../assets/blog/my-story/photo.jpg)`.
+- **Other people in a story:** leave out anything that identifies them unless they agreed.

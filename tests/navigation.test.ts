@@ -10,8 +10,8 @@ describe('navigation', () => {
   });
 
   it('marks the current page and pages inside a section', () => {
-    assert.equal(navState('/notes/', '/notes/'), 'page');
-    assert.equal(navState('/notes/', '/notes/first-note/'), 'section');
-    assert.equal(navState('/notes/', '/now/'), 'none');
+    assert.equal(navState('/blog/', '/blog/'), 'page');
+    assert.equal(navState('/blog/', '/blog/first-post/'), 'section');
+    assert.equal(navState('/blog/', '/now/'), 'none');
   });
 });

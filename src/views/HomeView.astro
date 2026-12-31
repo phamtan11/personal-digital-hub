@@ -1,14 +1,14 @@
 ---
 /**
  * Home page (docs/plan-v1.md §4): hero, then Focus, Building (featured projects), What I
- * believe and Now. Each section appears once its content exists; until
- * src/content/home/<locale>.yaml exists, the hero says the site is being built. Recent notes
- * (Phase 6) join here when that collection has content.
+ * believe, Now and the latest blog posts. Each section appears once its content exists; until
+ * src/content/home/<locale>.yaml exists, the hero says the site is being built.
  */
 import HeroGraphic from '../components/HeroGraphic.astro';
+import PostList from '../components/PostList.astro';
 import ProjectPanel from '../components/ProjectPanel.astro';
 import Section from '../components/Section.astro';
-import { corePagesIn, getCorePage, getHome, getProjects } from '../data/content.ts';
+import { corePagesIn, getCorePage, getHome, getPosts, getProjects } from '../data/content.ts';
 import type { Locale } from '../i18n/config.ts';
 import { formatDate, isoDate } from '../i18n/format.ts';
 import { t } from '../i18n/ui.ts';
@@ -29,6 +29,7 @@ const now = pages.has('now') ? await getCorePage(locale, 'now') : undefined;
 const featured = (await getProjects(locale))
   .map((project, index) => ({ project, index }))
   .filter(({ project }) => project.meta.featured);
+const posts = (await getPosts(locale)).slice(0, 3);
 
 // The first available link is the primary button.
 const heroLinks = (
@@ -44,6 +45,7 @@ const shown = [
   featured.length > 0 && 'projects',
   home && 'principles',
   now && 'now',
+  posts.length > 0 && 'blog',
 ].filter(Boolean);
 const number = (id: string) => String(shown.indexOf(id) + 1).padStart(2, '0');
 const pad = (index: number) => String(index + 1).padStart(2, '0');
@@ -189,6 +191,20 @@ const pad = (index: number) => String(index + 1).padStart(2, '0');
       <p class="mt-8">
         <a href={localizePath('/now/', locale)} class="button">
           {strings['home.nowLink']}
+          <span aria-hidden="true" class="button-arrow">
+            →
+          </span>
+        </a>
+      </p>
+    </Section>
+  )}
+
+  {posts.length > 0 && (
+    <Section id="blog" number={number('blog')} label={strings['home.blog']} tone="sheet">
+      <PostList locale={locale} posts={posts} level={3} />
+      <p class="mt-10">
+        <a href={localizePath('/blog/', locale)} class="button">
+          {strings['home.blogLink']}
           <span aria-hidden="true" class="button-arrow">
             →
           </span>

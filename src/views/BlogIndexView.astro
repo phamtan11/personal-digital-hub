@@ -1,0 +1,31 @@
+---
+/** /blog/: a page header, then every post, newest first. */
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../data/content.ts';
+import type { Locale } from '../i18n/config.ts';
+import { t } from '../i18n/ui.ts';
+import PageLayout from '../layouts/PageLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const strings = t(locale);
+---
+
+<PageLayout
+  locale={locale}
+  title={`${strings['blog.title']} — ${strings['site.name']}`}
+  description={strings['blog.description']}
+  heading={strings['blog.title']}
+  intro={strings['blog.description']}
+>
+  <div class="surface-sheet">
+    <div class="site-container editorial-grid py-16 md:py-24">
+      <div class="min-w-0 lg:col-span-9 lg:col-start-4">
+        <PostList locale={locale} posts={await getPosts(locale)} />
+      </div>
+    </div>
+  </div>
+</PageLayout>

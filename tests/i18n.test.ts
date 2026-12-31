@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { locales } from '../src/i18n/config.ts';
 import { ui } from '../src/i18n/ui.ts';
-import { noteCategories } from '../src/lib/content-schemas.ts';
+import { postCategories } from '../src/lib/content-schemas.ts';
 import {
   alternatesFor,
   localizePath,
@@ -58,8 +58,8 @@ describe('localizePath', () => {
 
   it('round-trips with parsePath', () => {
     for (const locale of locales) {
-      const { path } = parsePath(localizePath('/notes/first-note/', locale));
-      assert.equal(path, '/notes/first-note/');
+      const { path } = parsePath(localizePath('/blog/first-post/', locale));
+      assert.equal(path, '/blog/first-post/');
     }
   });
 });
@@ -76,16 +76,16 @@ describe('alternatesFor', () => {
   });
 
   it('lists only the languages a page exists in', () => {
-    assert.deepEqual(alternatesFor('/notes/only-english/', ['en']), [
-      { hreflang: 'en', path: '/notes/only-english/' },
-      { hreflang: 'x-default', path: '/notes/only-english/' },
+    assert.deepEqual(alternatesFor('/blog/only-english/', ['en']), [
+      { hreflang: 'en', path: '/blog/only-english/' },
+      { hreflang: 'x-default', path: '/blog/only-english/' },
     ]);
   });
 
   it('points x-default at the only version when the default language is missing', () => {
-    assert.deepEqual(alternatesFor('/vi/notes/chi-tieng-viet/', ['vi']), [
-      { hreflang: 'vi', path: '/vi/notes/chi-tieng-viet/' },
-      { hreflang: 'x-default', path: '/vi/notes/chi-tieng-viet/' },
+    assert.deepEqual(alternatesFor('/vi/blog/chi-tieng-viet/', ['vi']), [
+      { hreflang: 'vi', path: '/vi/blog/chi-tieng-viet/' },
+      { hreflang: 'x-default', path: '/vi/blog/chi-tieng-viet/' },
     ]);
   });
 });
@@ -100,8 +100,8 @@ describe('switchTarget', () => {
   });
 
   it('falls back to the section index when there is no translation', () => {
-    assert.deepEqual(switchTarget('/notes/only-english/', 'vi', ['en'], '/notes/'), {
-      href: '/vi/notes/',
+    assert.deepEqual(switchTarget('/blog/only-english/', 'vi', ['en'], '/blog/'), {
+      href: '/vi/blog/',
       translated: false,
     });
   });
@@ -124,8 +124,8 @@ describe('ui strings', () => {
 });
 
 describe('content labels', () => {
-  it('has a label for every note category', () => {
-    for (const category of noteCategories) {
+  it('has a label for every blog category', () => {
+    for (const category of postCategories) {
       assert.ok(`category.${category}` in ui.en, `missing label for "${category}"`);
     }
   });
