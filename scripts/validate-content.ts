@@ -5,11 +5,11 @@
  *
  *   Errors (exit 1):
  *     - a file or folder that is not part of the content model. Astro would silently skip
- *       it, e.g. a misspelt "pages/en/abuot.md" or "notes/eng/x.md";
+ *       it, e.g. a misspelt "pages/en/abuot.md" or "blog/eng/x.md";
  *     - a name that is not lowercase kebab-case (names become URLs);
  *     - a core page, the home data or a project missing in one of the languages.
  *   Warnings (exit 0):
- *     - a note that exists in one language only;
+ *     - a blog post that exists in one language only;
  *     - a Now page older than 90 days;
  *     - translations whose heading structures differ.
  *
@@ -61,7 +61,7 @@ function compareOutlines(name: string, files: string[]): void {
   }
 }
 
-/** Locale folders (pages/, notes/): checks their names and returns the valid ones. */
+/** Locale folders (pages/, blog/): checks their names and returns the valid ones. */
 function localeFolders(dir: string): string[] {
   return entries(dir).filter((name) => {
     const valid = isLocale(name) && isDirectory(join(dir, name));
@@ -76,11 +76,8 @@ if (!existsSync(contentDir)) {
 }
 
 for (const name of entries(contentDir)) {
-  if (
-    !['home', 'pages', 'projects', 'notes'].includes(name) ||
-    !isDirectory(join(contentDir, name))
-  )
-    unexpected(join(contentDir, name), 'home/, pages/, projects/ or notes/');
+  if (!['home', 'pages', 'projects', 'blog'].includes(name) || !isDirectory(join(contentDir, name)))
+    unexpected(join(contentDir, name), 'home/, pages/, projects/ or blog/');
 }
 
 // Home: <locale>.yaml, all languages required once one exists.
@@ -135,23 +132,22 @@ for (const slug of entries(projectsDir)) {
     );
 }
 
-// Notes: <locale>/<slug>.md. One language first is allowed, with a warning.
-const notesDir = join(contentDir, 'notes');
-const noteSlugs = new Set<string>();
-for (const locale of localeFolders(notesDir)) {
-  for (const name of entries(join(notesDir, locale))) {
+// Blog: <locale>/<slug>.md. One language first is allowed, with a warning.
+const blogDir = join(contentDir, 'blog');
+const postSlugs = new Set<string>();
+for (const locale of localeFolders(blogDir)) {
+  for (const name of entries(join(blogDir, locale))) {
     const slug = name.replace(/\.md$/, '');
-    if (!name.endsWith('.md')) unexpected(join(notesDir, locale, name), 'Markdown (.md) notes');
-    else if (!kebabCase.test(slug))
-      errors.push(`notes/${locale}/${name}: use lowercase-kebab-case`);
-    else noteSlugs.add(slug);
+    if (!name.endsWith('.md')) unexpected(join(blogDir, locale, name), 'Markdown (.md) posts');
+    else if (!kebabCase.test(slug)) errors.push(`blog/${locale}/${name}: use lowercase-kebab-case`);
+    else postSlugs.add(slug);
   }
 }
-for (const slug of [...noteSlugs].sort()) {
-  const files = locales.map((locale) => join(notesDir, locale, `${slug}.md`));
+for (const slug of [...postSlugs].sort()) {
+  const files = locales.map((locale) => join(blogDir, locale, `${slug}.md`));
   const missing = locales.filter((_, index) => !existsSync(files[index] ?? ''));
-  if (missing.length > 0) warnings.push(`notes/<locale>/${slug}.md: missing ${missing.join(', ')}`);
-  else compareOutlines(`notes/${slug}`, files);
+  if (missing.length > 0) warnings.push(`blog/<locale>/${slug}.md: missing ${missing.join(', ')}`);
+  else compareOutlines(`blog/${slug}`, files);
 }
 
 // Dates must be real. The YAML parser silently turns an impossible date such as 2026-02-30

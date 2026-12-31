@@ -15,7 +15,7 @@ export interface NavItem {
 export const navItems: readonly NavItem[] = [
   { labelKey: 'nav.about', path: '/about/' },
   { labelKey: 'nav.projects', path: '/projects/' },
-  { labelKey: 'nav.notes', path: '/notes/' },
+  { labelKey: 'nav.blog', path: '/blog/' },
   { labelKey: 'nav.now', path: '/now/' },
   { labelKey: 'nav.contact', path: '/contact/' },
 ];

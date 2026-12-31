@@ -1,0 +1,12 @@
+---
+import { postPaths } from '../../../data/content.ts';
+import BlogIndexView from '../../../views/BlogIndexView.astro';
+import PostView from '../../../views/PostView.astro';
+
+/** /blog/ and one page per post written in this language, once a post exists. */
+export const getStaticPaths = () => postPaths('vi');
+
+const { slug } = Astro.props;
+---
+
+{slug ? <PostView locale="vi" slug={slug} /> : <BlogIndexView locale="vi" />}

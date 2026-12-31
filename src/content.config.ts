@@ -4,7 +4,7 @@
  * docs/adr/0004-content-model.md. scripts/validate-content.ts rejects files that these
  * patterns would silently skip (a misspelt folder or file name).
  *
- * Entry ids are the file path without its extension, e.g. "en/about", "vi/my-note",
+ * Entry ids are the file path without its extension, e.g. "en/about", "vi/my-post",
  * "github-radar/en" or "github-radar/meta".
  */
 import { defineCollection } from 'astro:content';
@@ -13,8 +13,8 @@ import { locales } from './i18n/config.ts';
 import {
   corePageNames,
   homeSchema,
-  noteSchema,
   pageSchema,
+  postSchema,
   projectMetaSchema,
   projectSchema,
 } from './lib/content-schemas.ts';
@@ -43,8 +43,8 @@ export const collections = {
     loader: files('projects', `*/${localeGlob}.md`),
     schema: projectSchema,
   }),
-  notes: defineCollection({
-    loader: files('notes', `${localeGlob}/*.md`),
-    schema: noteSchema,
+  blog: defineCollection({
+    loader: files('blog', `${localeGlob}/*.md`),
+    schema: postSchema,
   }),
 };

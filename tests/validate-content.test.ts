@@ -27,8 +27,8 @@ function validTree(): Record<string, string> {
     'projects/example-project/meta.yaml': 'status: exploring\n',
     'projects/example-project/en.md': page(),
     'projects/example-project/vi.md': page(),
-    'notes/en/example-note.md': page(),
-    'notes/vi/example-note.md': page(),
+    'blog/en/example-post.md': page(),
+    'blog/vi/example-post.md': page(),
   };
 }
 
@@ -66,15 +66,15 @@ describe('validate-content', () => {
     const { status, output } = run({
       ...validTree(),
       'pages/en/abuot.md': page(),
-      'notes/eng/x.md': page(),
+      'blog/eng/x.md': page(),
       'projects/example-project/notes.md': page(),
-      'blog/post.md': page(),
+      'notes/post.md': page(),
     });
     assert.equal(status, 1);
-    for (const path of ['pages/en/abuot.md', 'notes/eng', 'projects/example-project/notes.md']) {
+    for (const path of ['pages/en/abuot.md', 'blog/eng', 'projects/example-project/notes.md']) {
       assert.match(output, new RegExp(`${path}: not part of the content model`));
     }
-    assert.match(output, /blog: not part of the content model/);
+    assert.match(output, /notes: not part of the content model/);
   });
 
   it('fails when a project is missing a file', () => {
@@ -84,20 +84,20 @@ describe('validate-content', () => {
   });
 
   it('requires kebab-case names, because they become URLs', () => {
-    const { status, output } = run({ ...validTree(), 'notes/en/My_Note.md': page() });
+    const { status, output } = run({ ...validTree(), 'blog/en/My_Post.md': page() });
     assert.equal(status, 1);
-    assert.match(output, /notes\/en\/My_Note\.md: use lowercase-kebab-case/);
+    assert.match(output, /blog\/en\/My_Post\.md: use lowercase-kebab-case/);
   });
 
-  it('only warns about a note in one language, a stale Now page or drifting headings', () => {
+  it('only warns about a post in one language, a stale Now page or drifting headings', () => {
     const { status, output } = run({
       ...validTree(),
-      'notes/en/english-only.md': page(),
+      'blog/en/english-only.md': page(),
       'pages/en/now.md': '---\nupdatedAt: 2020-01-01\n---\n\n## Section\n',
       'pages/vi/about.md': page('### Subsection'),
     });
     assert.equal(status, 0, output);
-    assert.match(output, /notes\/<locale>\/english-only\.md: missing vi/);
+    assert.match(output, /blog\/<locale>\/english-only\.md: missing vi/);
     assert.match(output, /pages\/en\/now\.md: last updated \d+ days ago/);
     assert.match(output, /pages\/about: heading structure differs/);
   });
@@ -105,16 +105,16 @@ describe('validate-content', () => {
   it('rejects impossible dates, which YAML would silently roll over', () => {
     const { status, output } = run({
       ...validTree(),
-      'notes/en/example-note.md': '---\npublishedAt: 2026-02-30\n---\n\n## Section\n',
+      'blog/en/example-post.md': '---\npublishedAt: 2026-02-30\n---\n\n## Section\n',
       'projects/example-project/meta.yaml': 'updatedAt: 2026-13-01\n',
     });
     assert.equal(status, 1);
-    assert.match(output, /notes\/en\/example-note\.md: publishedAt: 2026-02-30 is not a real date/);
+    assert.match(output, /blog\/en\/example-post\.md: publishedAt: 2026-02-30 is not a real date/);
     assert.match(output, /meta\.yaml: updatedAt: 2026-13-01 is not a real date/);
   });
 
   it('ignores hidden files such as .DS_Store', () => {
-    const { status } = run({ ...validTree(), '.DS_Store': '', 'notes/en/.DS_Store': '' });
+    const { status } = run({ ...validTree(), '.DS_Store': '', 'blog/en/.DS_Store': '' });
     assert.equal(status, 0);
   });
 });

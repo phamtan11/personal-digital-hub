@@ -10,6 +10,7 @@ import { locales } from '../i18n/config.ts';
 import type { Locale } from '../i18n/config.ts';
 import { corePageNames } from '../lib/content-schemas.ts';
 import type { CorePageName } from '../lib/content-schemas.ts';
+import { parsePostId, sortPosts, versionsFor } from '../lib/posts.ts';
 import { projectSlug, sortProjects } from '../lib/projects.ts';
 
 export type HomeData = CollectionEntry<'home'>['data'];
@@ -22,6 +23,14 @@ export interface Project {
   order: number;
   meta: ProjectMeta;
   entry: CollectionEntry<'projects'>;
+}
+
+/** A blog post in one language. */
+export interface Post {
+  slug: string;
+  locale: Locale;
+  publishedAt: Date;
+  entry: CollectionEntry<'blog'>;
 }
 
 /** The home page sections for a language, or undefined until they are written. */
@@ -96,9 +105,65 @@ export async function projectPaths(locale: Locale) {
   ];
 }
 
+let cachedPosts: Promise<Post[]> | undefined;
+
+/**
+ * Every published post in every language, newest first. Drafts show only in `astro dev`.
+ * Read once per production build, like the page ids above.
+ */
+function allPosts(): Promise<Post[]> {
+  const read = async () => {
+    const entries = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+    return sortPosts(
+      entries.map((entry) => ({
+        ...parsePostId(entry.id),
+        publishedAt: entry.data.publishedAt,
+        entry,
+      })),
+    );
+  };
+  if (!import.meta.env.PROD) return read();
+  return (cachedPosts ??= read());
+}
+
+/**
+ * The posts a list in this language shows, newest first: each post once, in this language
+ * where that version exists and otherwise in the other one.
+ */
+export async function getPosts(locale: Locale): Promise<Post[]> {
+  return sortPosts(versionsFor(await allPosts(), locale));
+}
+
+/** One post in a language, and the languages it exists in. */
+export async function getPost(
+  locale: Locale,
+  slug: string,
+): Promise<{ post: Post; available: Locale[] } | undefined> {
+  const versions = (await allPosts()).filter((post) => post.slug === slug);
+  const post = versions.find((version) => version.locale === locale);
+  return post && { post, available: versions.map((version) => version.locale) };
+}
+
+/**
+ * getStaticPaths for the blog route of one language (src/pages/blog/[...slug].astro). The
+ * index exists in every language as soon as there is one post, because the language switcher
+ * falls back to it; a post gets a page only in the languages it is written in.
+ */
+export async function postPaths(locale: Locale) {
+  const posts = await allPosts();
+  if (posts.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { slug: undefined } },
+    ...posts
+      .filter((post) => post.locale === locale)
+      .map(({ slug }) => ({ params: { slug }, props: { slug } })),
+  ];
+}
+
 /** Locale-neutral paths of the pages that exist in a language, for the navigation. */
 export async function existingPaths(locale: Locale): Promise<Set<string>> {
   const paths = new Set((await corePagesIn(locale)).map((name) => `/${name}/`));
   if ((await getProjects(locale)).length > 0) paths.add('/projects/');
+  if ((await allPosts()).length > 0) paths.add('/blog/');
   return paths;
 }

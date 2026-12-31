@@ -1,5 +1,5 @@
 /*
- * Long-form typography for rendered Markdown (About, Now, notes, project write-ups).
+ * Long-form typography for rendered Markdown (About, Now, blog posts, project write-ups).
  * Wrap content in <Prose> or an element with class="prose".
  *
  * `.prose-editorial` (About, Now, Contact) lays short structured pages out on the
@@ -178,6 +178,12 @@
     margin-top: 0.5em;
     color: var(--color-muted);
     font-size: var(--text-small);
+  }
+
+  /* Blog posts: headings stay close to the text size, so a story reads as one piece. */
+  .prose-article > h2 {
+    font-size: clamp(1.625rem, 1.42rem + 0.9vw, 2.25rem);
+    line-height: 1.15;
   }
 
   .prose-editorial {

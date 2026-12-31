@@ -12,6 +12,7 @@ never edited to reverse a decision: a new record supersedes it.
 | [0005](0005-subdomain-policy.md)      | Subdomain policy for future applications              | Accepted           |
 | [0006](0006-workers-static-assets.md) | Host on Cloudflare Workers static assets              | Accepted           |
 | [0007](0007-theme-toggle-script.md)   | One small script for the light/dark theme toggle      | Accepted           |
+| [0008](0008-blog.md)                  | One blog for stories and notes                        | Accepted           |
 
 ## Template
 

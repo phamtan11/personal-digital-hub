@@ -11,11 +11,11 @@ import { t } from '../i18n/ui.ts';
 import { switchTarget } from '../i18n/utils.ts';
 
 export interface Translation {
-  /** Locale-neutral path of the current page, e.g. "/notes/my-note/". */
+  /** Locale-neutral path of the current page, e.g. "/blog/my-post/". */
   path: string;
   /** Languages the current page exists in. */
   available: readonly Locale[];
-  /** Locale-neutral section index used where a translation is missing, e.g. "/notes/". */
+  /** Locale-neutral section index used where a translation is missing, e.g. "/blog/". */
   fallbackPath: string;
 }
 

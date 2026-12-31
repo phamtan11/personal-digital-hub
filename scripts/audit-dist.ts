@@ -90,18 +90,18 @@ for (const [file, css] of cssText) {
 }
 const allCss = [...cssText.values()].join('\n');
 
-// Draft notes must never be published (docs/content-guide.md, "Drafts").
-const notesDir = join(contentDir, 'notes');
+// Draft posts must never be published (docs/content-guide.md, "Drafts").
+const blogDir = join(contentDir, 'blog');
 const draftPaths = locales.flatMap((locale) => {
-  const dir = join(notesDir, locale);
+  const dir = join(blogDir, locale);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith('.md'))
     .filter((name) => /^draft:\s*true\s*$/m.test(readFileSync(join(dir, name), 'utf8')))
-    .map((name) => localizePath(`/notes/${name.replace(/\.md$/, '')}/`, locale));
+    .map((name) => localizePath(`/blog/${name.replace(/\.md$/, '')}/`, locale));
 });
 for (const path of draftPaths) {
-  if (fileForPath(path)) report(path, 'draft note is in the build');
+  if (fileForPath(path)) report(path, 'draft post is in the build');
 }
 
 /** Canonical URLs of every indexable page, compared with the sitemap below. */

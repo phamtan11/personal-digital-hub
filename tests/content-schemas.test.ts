@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 import type { z } from 'astro/zod';
 import {
   homeSchema,
-  noteSchema,
   pageSchema,
+  postSchema,
   projectMetaSchema,
   projectSchema,
 } from '../src/lib/content-schemas.ts';
@@ -24,8 +24,8 @@ function assertProblem(schema: z.ZodType, data: unknown, expected: RegExp): void
   );
 }
 
-const note = {
-  title: 'Example note',
+const post = {
+  title: 'Example post',
   description: 'An example description.',
   publishedAt: new Date('2026-12-01T00:00:00Z'),
   category: 'architecture',
@@ -38,37 +38,37 @@ const meta = {
   updatedAt: '2026-12-20',
 };
 
-describe('note schema', () => {
-  it('accepts a minimal note and fills in defaults', () => {
-    const parsed = noteSchema.parse(note);
+describe('blog post schema', () => {
+  it('accepts a minimal post and fills in defaults', () => {
+    const parsed = postSchema.parse(post);
     assert.equal(parsed.draft, false);
     assert.equal(parsed.publishedAt.toISOString(), '2026-12-01T00:00:00.000Z');
   });
 
   it('accepts dates written as quoted strings', () => {
-    const parsed = noteSchema.parse({ ...note, publishedAt: '2026-12-01' });
+    const parsed = postSchema.parse({ ...post, publishedAt: '2026-12-01' });
     assert.equal(parsed.publishedAt.toISOString(), '2026-12-01T00:00:00.000Z');
   });
 
   it('rejects impossible and badly formatted dates', () => {
-    assertProblem(noteSchema, { ...note, publishedAt: '2026-02-30' }, /^publishedAt: .*YYYY-MM-DD/);
-    assertProblem(noteSchema, { ...note, publishedAt: '1/12/2026' }, /^publishedAt: .*YYYY-MM-DD/);
+    assertProblem(postSchema, { ...post, publishedAt: '2026-02-30' }, /^publishedAt: .*YYYY-MM-DD/);
+    assertProblem(postSchema, { ...post, publishedAt: '1/12/2026' }, /^publishedAt: .*YYYY-MM-DD/);
   });
 
   it('rejects an update date earlier than the publication date', () => {
-    assertProblem(noteSchema, { ...note, updatedAt: '2026-11-30' }, /^updatedAt: .*earlier/);
+    assertProblem(postSchema, { ...post, updatedAt: '2026-11-30' }, /^updatedAt: .*earlier/);
   });
 
   it('rejects unknown categories and lists the allowed ones', () => {
-    assertProblem(noteSchema, { ...note, category: 'misc' }, /^category: .*data-engineering/);
+    assertProblem(postSchema, { ...post, category: 'misc' }, /^category: .*data-engineering/);
   });
 
   it('rejects misspelt keys instead of ignoring them', () => {
-    assertProblem(noteSchema, { ...note, titel: 'x' }, /titel/);
+    assertProblem(postSchema, { ...post, titel: 'x' }, /titel/);
   });
 
   it('enforces the meta description length', () => {
-    assertProblem(noteSchema, { ...note, description: 'x'.repeat(161) }, /^description: .*160/);
+    assertProblem(postSchema, { ...post, description: 'x'.repeat(161) }, /^description: .*160/);
   });
 });
 

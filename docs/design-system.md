@@ -15,22 +15,23 @@ if one does.
 **History.** Phase 2 shipped a light/dark serif design (Newsreader, ink-blue accent). On
 2026-12-20, before Phase 5, it was replaced by this direction: muted amber over electric lime,
 Bricolage Grotesque over Newsreader, dark only at first. The same day a light theme and a toggle
-were added back (ADR 0007). The navigation keeps "Notes" and the positioning keeps "·" as its
+were added back (ADR 0007). The navigation label "Notes" became "Blog" on
+2026-12-31 (ADR 0008); the positioning keeps "·" as its
 separator.
 
 ## Files
 
-| File                                  | Contents                                                                                                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)                                                                 |
-| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                                                                              |
-| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                                                                                      |
-| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                                                                                       |
-| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks, ProjectPanel, ProjectMotif, ProjectSpecs, StatusBadge, StatusTrack |
-| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot)                                                              |
-| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                                                                                            |
-| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                                                                                       |
-| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                                                                                |
+| File                                  | Contents                                                                                                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/global.css`               | Tokens (`@theme`), the `surface-sheet` band, utilities (`site-container`, `editorial-grid`, `button`, …)                                                                           |
+| `src/styles/fonts.css`                | Web font faces (`@font-face`), in a deliberate subset order                                                                                                                        |
+| `src/styles/fonts-fallback.css`       | Metric-matched local fallback faces                                                                                                                                                |
+| `src/styles/prose.css`                | Long-form typography (`.prose`) and the editorial page layout (`.prose-editorial`)                                                                                                 |
+| `src/components/`                     | Header, Footer, LanguageSwitch, ThemeToggle, Section, SectionLabel, HeroGraphic, Prose, ProfileLinks, ProjectPanel, ProjectMotif, ProjectSpecs, StatusBadge, StatusTrack, PostList |
+| `src/layouts/`                        | BaseLayout (document shell), PageLayout (page header), ProseLayout (Markdown on a sheet, then `after` slot)                                                                        |
+| `src/styleguide/StyleguidePage.astro` | The style guide, injected by `src/integrations/styleguide.ts`                                                                                                                      |
+| `public/theme.js`                     | The theme toggle script (ADR 0007)                                                                                                                                                 |
+| `tests/design-tokens.test.ts`         | Contrast checks that read the real values from `global.css`, for both themes and surfaces                                                                                          |
 
 ## Colour
 
@@ -220,6 +221,12 @@ heading scale. Re-measure when a font package's major version changes.
   accent, like What I believe), the optional Markdown body, Learnings, and the disclaimers as a
   callout with an amber edge. A button leads back to all projects. Sections without content are
   not rendered.
+- **Blog.** Posts are rows separated by hairlines on a sheet (`PostList.astro`): date, topic and
+  reading time in mono, the title (display, 24 → 34 px), then the description. The title link
+  stretches over the row. The home page shows the three newest the same way. A post has a header
+  band with a link back to the blog, its title (36 → 64 px, smaller than `text-h1` because titles
+  are sentences) and description. On the sheet below, the facts sit in columns 1–3 and one
+  reading column (`.prose-article`, 40 rem) starts at column 4; below 1024 px the facts come first.
 - **Hero graphic.** `HeroGraphic.astro`: an abstract flow from sources to one outcome, inline
   SVG coloured by token classes, with a label (Sources, Systems, Outcomes) under each tier. A
   wide strip below 1024 px and a taller drawing from 1024 px. The amber dashes drift towards the
