@@ -17,11 +17,12 @@ updatedAt: 2026-12-20
 
 ## Dự án
 
+- [Leadership mỗi ngày](/vi/projects/leadership-moi-ngay/) — xây dựng app web cá nhân để học leadership mỗi ngày.
 - Warren Buffer AI — khám phá lĩnh vực investment intelligence.
 - GitHub Radar — khám phá cách tìm kiếm dự án mã nguồn mở.
 - AI Engineering Hub — khám phá AI engineering trong thực tế.
 
-Cả ba dự án đang ở giai đoạn khám phá. Warren Buffer AI không phải lời khuyên đầu tư và không liên quan đến Warren Buffett hay Berkshire Hathaway.
+Ba dự án còn lại đang ở giai đoạn khám phá. Warren Buffer AI không phải lời khuyên đầu tư và không liên quan đến Warren Buffett hay Berkshire Hathaway.
 
 ## Cá nhân
 

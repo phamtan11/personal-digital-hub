@@ -17,11 +17,12 @@ updatedAt: 2026-12-20
 
 ## Projects
 
+- [Leadership mỗi ngày](/projects/leadership-moi-ngay/) — building a personal web app for learning leadership every day.
 - Warren Buffer AI — exploring investment intelligence.
 - GitHub Radar — exploring open-source discovery.
 - AI Engineering Hub — exploring practical AI engineering.
 
-All three are at the exploring stage. Warren Buffer AI is not investment advice and is not affiliated with Warren Buffett or Berkshire Hathaway.
+The other three are at the exploring stage. Warren Buffer AI is not investment advice and is not affiliated with Warren Buffett or Berkshire Hathaway.
 
 ## Personal
 
